@@ -1,0 +1,10 @@
+import * as esbuild from 'esbuild';
+const common = { bundle: true, platform: 'node', target: 'node18', format: 'cjs', sourcemap: false, minify: false, logLevel: 'warning' };
+await esbuild.build({ ...common, entryPoints: ['src/client/extension.ts'], outfile: 'dist/client.js', external: ['vscode'] });
+await esbuild.build({ ...common, entryPoints: ['src/server/server.ts'], outfile: 'dist/server.js' });
+await esbuild.build({ ...common, entryPoints: ['test/check-corpus.ts'], outfile: 'dist/test-corpus.js' });
+await esbuild.build({ ...common, entryPoints: ['test/mods-test.ts'], outfile: 'dist/mods-test.js' });
+await esbuild.build({ ...common, entryPoints: ['test/fixes-test.ts'], outfile: 'dist/fixes-test.js' });
+await esbuild.build({ ...common, entryPoints: ['test/simplify-test.ts'], outfile: 'dist/simplify-test.js' });
+await esbuild.build({ ...common, entryPoints: ['tools/gen-catalog.ts'], outfile: 'dist/gen-catalog.js' });
+console.log('built');

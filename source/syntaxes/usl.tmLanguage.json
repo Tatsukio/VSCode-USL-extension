@@ -1,0 +1,61 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "USL",
+  "scopeName": "source.usl",
+  "patterns": [{ "include": "#comments" }, { "include": "#class" }, { "include": "#proc" }, { "include": "#code" }],
+  "repository": {
+    "comments": {
+      "patterns": [
+        { "name": "comment.line.double-slash.usl", "match": "//.*$" },
+        { "name": "comment.block.usl", "begin": "/\\*", "end": "\\*/" }
+      ]
+    },
+    "class": {
+      "match": "\\b(class)\\s+([A-Za-z_][A-Za-z0-9_]*)(?:\\s+(inherit)\\s+([A-Za-z_][A-Za-z0-9_.]*))?",
+      "captures": { "1": { "name": "storage.type.class.usl" }, "2": { "name": "entity.name.type.class.usl" }, "3": { "name": "storage.modifier.inherit.usl" }, "4": { "name": "entity.other.inherited-class.usl" } }
+    },
+    "proc": {
+      "match": "\\b(proc)\\s+(?:(ref)\\s+)?((?:array\\s+)?\\^*[A-Za-z_][A-Za-z0-9_.]*(?:<[^>]*>)?)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*(?=\\()",
+      "captures": { "1": { "name": "storage.type.function.usl" }, "2": { "name": "storage.modifier.usl" }, "3": { "patterns": [{ "include": "#types" }] }, "4": { "name": "entity.name.function.usl" } }
+    },
+    "code": {
+      "patterns": [
+        { "include": "#comments" },
+        { "include": "#strings" },
+        { "include": "#numbers" },
+        { "name": "keyword.control.usl", "match": "\\b(if|then|elseif|else|endif|for|cond|iter|do|endfor|while|endwhile|repeat|until|endrepeat|iterloop|enditerloop|switch|case|default|endcase|endswitch|begin|end|return|break|continue)\\b" },
+        { "name": "storage.type.usl", "match": "\\b(class|endclass|proc|endproc|constructor|endconstructor|destructor|enddestructor|var|const)\\b" },
+        { "name": "storage.modifier.usl", "match": "\\b(export|static|ref|inherit|array)\\b" },
+        { "name": "keyword.operator.new.usl", "match": "\\b(new|delete|cast)\\b" },
+        { "name": "constant.language.usl", "match": "\\b(true|false|null)\\b" },
+        { "name": "variable.language.usl", "match": "\\b(this|super)\\b" },
+        { "include": "#types" },
+        { "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(?=\\()", "captures": { "1": { "name": "entity.name.function.call.usl" } } },
+        { "name": "variable.other.member.usl", "match": "\\b(m_|ms_)[A-Za-z0-9_]*\\b" },
+        { "name": "variable.parameter.usl", "match": "\\b(p_|po_)[A-Za-z0-9_]*\\b" },
+        { "name": "constant.other.usl", "match": "\\b[A-Z][A-Z0-9_]{2,}\\b" },
+        { "name": "keyword.operator.usl", "match": "(\\^|==|!=|<=|>=|&&|\\|\\||\\+\\+|--|[-+*/%=<>!&|~$])" }
+      ]
+    },
+    "types": {
+      "patterns": [
+        { "name": "storage.type.primitive.usl", "match": "\\b(void|int|real|bool|string|bitset|vec3|vec2|color|point|rect|char|mat4|procref)\\b" },
+        { "name": "entity.name.type.usl", "match": "\\b[CI][A-Z][A-Za-z0-9_]*(\\.[CI]?[A-Z][A-Za-z0-9_]*)*\\b" }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        { "name": "string.quoted.double.usl", "begin": "\"", "end": "\"|$", "patterns": [{ "name": "constant.character.escape.usl", "match": "\\\\." }, { "name": "constant.other.placeholder.usl", "match": "%[0-9]" }] },
+        { "name": "string.quoted.single.usl", "match": "'(\\\\.|[^'\\\\])*'" }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        { "name": "constant.numeric.hex.usl", "match": "\\b0[xX][0-9a-fA-F]+\\b|\\b[0-9][0-9a-fA-F]*[hH]\\b" },
+        { "name": "constant.numeric.binary.usl", "match": "\\b[01]+b\\b|\\b[0-9]+d\\b" },
+        { "name": "constant.numeric.float.usl", "match": "\\b[0-9]*\\.[0-9]+([eE][-+]?[0-9]+)?[fF]?|\\b[0-9]+\\.([eE][-+]?[0-9]+)?[fF]?|\\b[0-9]+[fF]\\b" },
+        { "name": "constant.numeric.integer.usl", "match": "\\b[0-9]+\\b" }
+      ]
+    }
+  }
+}

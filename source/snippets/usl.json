@@ -1,0 +1,19 @@
+{
+  "class": { "prefix": "class", "body": ["class ${1:CName} inherit ${2:CBase}", "", "\t$0", "", "endclass;"], "description": "Class" },
+  "proc": { "prefix": "proc", "body": ["${1:export }proc ${2:void} ${3:Name}($4)", "\t$0", "endproc;"], "description": "Procedure" },
+  "constructor": { "prefix": "constructor", "body": ["constructor()", "\t$0", "endconstructor;"], "description": "Constructor" },
+  "destructor": { "prefix": "destructor", "body": ["destructor()", "\t$0", "enddestructor;"], "description": "Destructor" },
+  "if": { "prefix": "if", "body": ["if(${1:cond})then", "\t$0", "endif;"], "description": "if … endif" },
+  "ifelse": { "prefix": "ifelse", "body": ["if(${1:cond})then", "\t$2", "else", "\t$0", "endif;"], "description": "if … else … endif" },
+  "elseif": { "prefix": "elseif", "body": ["elseif(${1:cond})then", "\t$0"], "description": "elseif" },
+  "for": { "prefix": "for", "body": ["var int ${1:i}, ${2:iC}=${3:list}.NumEntries();", "for(${1:i}=0)cond(${1:i}<${2:iC})iter(${1:i}++)do", "\t$0", "endfor;"], "description": "for loop over a list" },
+  "forr": { "prefix": "forr", "body": ["for(${1:i}=${2:iC}-1)cond(${1:i}>=0)iter(${1:i}--)do", "\t$0", "endfor;"], "description": "for loop backwards (safe to delete entries)" },
+  "while": { "prefix": "while", "body": ["while(${1:cond})do", "\t$0", "endwhile;"], "description": "while loop" },
+  "repeat": { "prefix": "repeat", "body": ["repeat", "\t$0", "until(${1:cond}) endrepeat;"], "description": "repeat … until" },
+  "iterloop": { "prefix": "iterloop", "body": ["iterloop(${1:list},${2:i}) do", "\t$0", "enditerloop;"], "description": "iterloop" },
+  "switch": { "prefix": "switch", "body": ["switch(${1:value})", "\tcase(${2:0})do", "\t\t$0", "\tendcase;", "\tcase default do", "\tendcase;", "endswitch;"], "description": "switch" },
+  "begin": { "prefix": "begin", "body": ["begin ${1:Name};", "\t$0", "end ${1:Name};"], "description": "named block" },
+  "cast": { "prefix": "cast", "body": ["cast<${1:CType}>(${2:expr})"], "description": "cast<T>(p)" },
+  "var": { "prefix": "var", "body": ["var ${1:int} ${2:name}${3:=${4:0}};"], "description": "local variable" },
+  "handleevent": { "prefix": "handleevent", "body": ["export proc void HandleEvent(ref CGameEvtPtr p_rxEvtPtr)", "\tif(p_rxEvtPtr.GetClass()==ms_xTimerClass)then", "\t\tvar int iTimerID=p_rxEvtPtr.GetInt(0);", "\t\t$0", "\telse", "\t\tsuper.HandleEvent(p_rxEvtPtr);", "\tendif;", "endproc;"], "description": "HandleEvent with a timer branch" }
+}
