@@ -10,11 +10,13 @@ const files = walk(dir);
 const nat = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/natives.json'), 'utf8'));
 const prog = new Program(nat.catalog, nat.exe);
 for (const f of files) prog.setFile(f, f, fs.readFileSync(f, 'latin1'));
-const o = { returnParens: true, boolCompares: true, emptyStrings: true };
-const fo = { indent: '\t', innerSpaces: 'keep' as const, tabSize: 4, keywordSpaces: 'around' as const };
+const all = !!process.env.ALL;
+const o = { returnParens: true, boolCompares: true, emptyStrings: true, defaultInits: all, constructorDefaults: all, emptyStringsInComments: all, stringFunctions: prog.stringFunctionNames() };
+const fo = { indent: '\t', innerSpaces: 'keep' as const, tabSize: 4, keywordSpaces: 'around' as const, commaSpaces: all };
 let nEdits = 0, nFiles = 0, newErr = 0, notIdem = 0, skipped = 0; const samples: Record<string, string[]> = {};
-const kind = (a: string, b: string) => /^return/.test(a) || /^\s*\(/.test(a) && !/[=!]=/.test(a) ? 'return' : /IsEmpty|Empty\(\)/.test(b) ? 'empty' : 'bool';
-const outDir = '/tmp/claude-0/-home-claude/caf3aded-134f-57f9-b273-236a9a819611/scratchpad/simp';
+const inComment = (t: string, pos: number) => { const ls = t.lastIndexOf('\n', pos); const line = t.slice(ls + 1, pos); return line.includes('//') || t.lastIndexOf('/*', pos) > t.lastIndexOf('*/', pos); };
+const kind = (a: string, b: string) => b === '' && /\n/.test(a) ? 'ctor' : b === '' ? 'init' : /^return/.test(a) || /^\s*\(/.test(a) && !/[=!]=/.test(a) ? 'return' : /IsEmpty|Empty\(\)/.test(b) ? 'empty' : 'bool';
+const outDir = process.env.SIMP_OUT ?? path.join(require('os').tmpdir(), 'usl-simp');
 for (const f of files) {
   const t = fs.readFileSync(f, 'latin1');
   const res = prog.check(f, DEFAULT_OPTIONS);
@@ -26,7 +28,7 @@ for (const f of files) {
     if (parse(t1).errors.length > res.file!.ast.errors.length) { console.log('PARSE WORSE', f); t1 = t; }
     else {
       nFiles++; nEdits += s.length;
-      for (const e of s) { const a = t.slice(e.start, e.end); const k = kind(a, e.text); (samples[k] ??= []).push(`${path.basename(f)}: ${a.replace(/\s+/g, ' ')}  ->  ${e.text.replace(/\s+/g, ' ')}`); }
+      for (const e of s) { const a = t.slice(e.start, e.end); const k = inComment(t, e.start) ? 'comment' : kind(a, e.text); (samples[k] ??= []).push(`${path.basename(f)}: ${a.replace(/\s+/g, ' ')}  ->  ${e.text.replace(/\s+/g, ' ')}`); }
       prog.setFile(f, f, t1);
       const errAfter = prog.check(f, DEFAULT_OPTIONS).diags.filter(d => d.severity === 'error');
       if (errAfter.length > errBefore) { newErr++; console.log('NEW ERRORS', f, errAfter.slice(0, 3).map(d => d.message)); }

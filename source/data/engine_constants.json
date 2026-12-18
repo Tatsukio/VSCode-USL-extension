@@ -1,0 +1,3700 @@
+{
+"source": "PWClient.exe / PWServer.exe binding tables (int constants of the native classes)",
+"classes": {
+"CActFlight": {
+"FM_Land": {
+"value": 0,
+"branch": "Server",
+"doc": "Flight mode of a flying unit (CActFlight): on the ground, flying, air combat (fighting flying targets) or dive combat (attacking ground targets).",
+"uses": 1,
+"example": "Scripts/Server/classes/mirage/Mirage.usl:19218"
+},
+"FM_Flight": {
+"value": 1,
+"branch": "Server",
+"doc": "Flight mode of a flying unit (CActFlight): on the ground, flying, air combat (fighting flying targets) or dive combat (attacking ground targets).",
+"uses": 1,
+"example": "Scripts/Server/classes/mirage/Mirage.usl:19219"
+},
+"FM_AirCombat": {
+"value": 2,
+"branch": "Server",
+"doc": "Flight mode of a flying unit (CActFlight): on the ground, flying, air combat (fighting flying targets) or dive combat (attacking ground targets).",
+"uses": 0,
+"example": ""
+},
+"FM_DiveCombat": {
+"value": 3,
+"branch": "Server",
+"doc": "Flight mode of a flying unit (CActFlight): on the ground, flying, air combat (fighting flying targets) or dive combat (attacking ground targets).",
+"uses": 1,
+"example": "Scripts/Server/classes/mirage/Mirage.usl:19220"
+}
+},
+"CObjMgrHost": {
+"GFPLT_ByActor": {
+"value": 0,
+"branch": "Server",
+"doc": "Mode of the free-place search of CObjMgrHost (from the names): by the actor, by the destination, on land, on water.",
+"uses": 2,
+"example": "Scripts/Server/classes/FightingObj/TransportObj/TransportObj.usl:1131"
+},
+"GFPLT_ByDest": {
+"value": 1,
+"branch": "Server",
+"doc": "Mode of the free-place search of CObjMgrHost (from the names): by the actor, by the destination, on land, on water.",
+"uses": 0,
+"example": ""
+},
+"GFPLT_Land": {
+"value": 2,
+"branch": "Server",
+"doc": "Mode of the free-place search of CObjMgrHost (from the names): by the actor, by the destination, on land, on water.",
+"uses": 4,
+"example": "Scripts/Server/classes/FightingObj/FightingObj.usl:11494"
+},
+"GFPLT_Water": {
+"value": 3,
+"branch": "Server",
+"doc": "Mode of the free-place search of CObjMgrHost (from the names): by the actor, by the destination, on land, on water.",
+"uses": 2,
+"example": "Scripts/Server/classes/FightingObj/FightingObj.usl:11498"
+}
+},
+"CSrvWrap": {
+"SOUNDEVT_TYPE_3D": {
+"value": 1,
+"branch": "Server",
+"doc": "How a server sound event is played on the clients: as a 3D sound at a position, as a fake 3D sound (panned, not positioned), or globally (same volume for everyone).",
+"uses": 0,
+"example": ""
+},
+"SOUNDEVT_TYPE_FAKE_3D": {
+"value": 2,
+"branch": "Server",
+"doc": "How a server sound event is played on the clients: as a 3D sound at a position, as a fake 3D sound (panned, not positioned), or globally (same volume for everyone).",
+"uses": 0,
+"example": ""
+},
+"SOUNDEVT_TYPE_GLOBAL": {
+"value": 3,
+"branch": "Server",
+"doc": "How a server sound event is played on the clients: as a 3D sound at a position, as a fake 3D sound (panned, not positioned), or globally (same volume for everyone).",
+"uses": 0,
+"example": ""
+}
+},
+"CPathfinder": {
+"GS_Open": {
+"value": 0,
+"branch": "Server",
+"doc": "State of a gate for the pathfinder: open, closed, automatic, unknown.",
+"uses": 1,
+"example": "Scripts/Server/classes/buildings/Building.usl:4037"
+},
+"GS_Closed": {
+"value": 1,
+"branch": "Server",
+"doc": "State of a gate for the pathfinder: open, closed, automatic, unknown.",
+"uses": 1,
+"example": "Scripts/Server/classes/buildings/Building.usl:4038"
+},
+"GS_Auto": {
+"value": 2,
+"branch": "Server",
+"doc": "State of a gate for the pathfinder: open, closed, automatic, unknown.",
+"uses": 1,
+"example": "Scripts/Server/classes/buildings/Building.usl:4039"
+},
+"GS_Unknown": {
+"value": 3,
+"branch": "Server",
+"doc": "State of a gate for the pathfinder: open, closed, automatic, unknown.",
+"uses": 0,
+"example": ""
+}
+},
+"CAiInterface": {
+"AiModule_Control": {
+"value": 0,
+"branch": "Server",
+"doc": "Index of an AI module of a player's brain, as used by CAiInterface functions with a module id (e.g. SetFightModuleAttack, CallModule): control, economy, fight, area, defense; Unknown = none.",
+"uses": 3,
+"example": "Scripts/Server/misc/ActionFactory.usl:3888"
+},
+"AiModule_Economy": {
+"value": 1,
+"branch": "Server",
+"doc": "Index of an AI module of a player's brain, as used by CAiInterface functions with a module id (e.g. SetFightModuleAttack, CallModule): control, economy, fight, area, defense; Unknown = none.",
+"uses": 2,
+"example": "Scripts/Server/misc/ActionFactory.usl:3890"
+},
+"AiModule_Fight": {
+"value": 2,
+"branch": "Server",
+"doc": "Index of an AI module of a player's brain, as used by CAiInterface functions with a module id (e.g. SetFightModuleAttack, CallModule): control, economy, fight, area, defense; Unknown = none.",
+"uses": 3,
+"example": "Scripts/Server/misc/ActionFactory.usl:3894"
+},
+"AiModule_Area": {
+"value": 3,
+"branch": "Server",
+"doc": "Index of an AI module of a player's brain, as used by CAiInterface functions with a module id (e.g. SetFightModuleAttack, CallModule): control, economy, fight, area, defense; Unknown = none.",
+"uses": 2,
+"example": "Scripts/Server/misc/ActionFactory.usl:3896"
+},
+"AiModule_Defense": {
+"value": 4,
+"branch": "Server",
+"doc": "Index of an AI module of a player's brain, as used by CAiInterface functions with a module id (e.g. SetFightModuleAttack, CallModule): control, economy, fight, area, defense; Unknown = none.",
+"uses": 3,
+"example": "Scripts/Server/misc/ActionFactory.usl:3892"
+},
+"AiModule_Unknown": {
+"value": 65535,
+"branch": "Server",
+"doc": "Index of an AI module of a player's brain, as used by CAiInterface functions with a module id (e.g. SetFightModuleAttack, CallModule): control, economy, fight, area, defense; Unknown = none.",
+"uses": 2,
+"example": "Scripts/Server/misc/ActionFactory.usl:3898"
+}
+},
+"CTrigger": {
+"TF_TrailingEdge": {
+"value": 1,
+"branch": "Server",
+"doc": "Trigger flags (bit mask) of a server CTrigger: which condition edges fire it (trailing = becomes false, rising = becomes true), fire once, enabled, random action, node disabled, multi-difficulty, current true state, named.",
+"uses": 0,
+"example": ""
+},
+"TF_RisingEdge": {
+"value": 2,
+"branch": "Server",
+"doc": "Trigger flags (bit mask) of a server CTrigger: which condition edges fire it (trailing = becomes false, rising = becomes true), fire once, enabled, random action, node disabled, multi-difficulty, current true state, named.",
+"uses": 0,
+"example": ""
+},
+"TF_FireOnce": {
+"value": 4,
+"branch": "Server",
+"doc": "Trigger flags (bit mask) of a server CTrigger: which condition edges fire it (trailing = becomes false, rising = becomes true), fire once, enabled, random action, node disabled, multi-difficulty, current true state, named.",
+"uses": 1,
+"example": "Scripts/Server/misc/ConditionFactory.usl:4182"
+},
+"TF_Enabled": {
+"value": 8,
+"branch": "Server",
+"doc": "Trigger flags (bit mask) of a server CTrigger: which condition edges fire it (trailing = becomes false, rising = becomes true), fire once, enabled, random action, node disabled, multi-difficulty, current true state, named.",
+"uses": 0,
+"example": ""
+},
+"TF_RandomAction": {
+"value": 32,
+"branch": "Server",
+"doc": "Trigger flags (bit mask) of a server CTrigger: which condition edges fire it (trailing = becomes false, rising = becomes true), fire once, enabled, random action, node disabled, multi-difficulty, current true state, named.",
+"uses": 0,
+"example": ""
+},
+"TF_AllEdges": {
+"value": 3,
+"branch": "Server",
+"doc": "Trigger flags (bit mask) of a server CTrigger: which condition edges fire it (trailing = becomes false, rising = becomes true), fire once, enabled, random action, node disabled, multi-difficulty, current true state, named.",
+"uses": 0,
+"example": ""
+},
+"TF_NodeDisabled": {
+"value": 64,
+"branch": "Server",
+"doc": "Trigger flags (bit mask) of a server CTrigger: which condition edges fire it (trailing = becomes false, rising = becomes true), fire once, enabled, random action, node disabled, multi-difficulty, current true state, named.",
+"uses": 0,
+"example": ""
+},
+"TF_EdgeMask": {
+"value": 3,
+"branch": "Server",
+"doc": "Trigger flags (bit mask) of a server CTrigger: which condition edges fire it (trailing = becomes false, rising = becomes true), fire once, enabled, random action, node disabled, multi-difficulty, current true state, named.",
+"uses": 0,
+"example": ""
+},
+"TF_MultiDifficulty": {
+"value": 128,
+"branch": "Server",
+"doc": "Trigger flags (bit mask) of a server CTrigger: which condition edges fire it (trailing = becomes false, rising = becomes true), fire once, enabled, random action, node disabled, multi-difficulty, current true state, named.",
+"uses": 0,
+"example": ""
+},
+"TF_TrueState": {
+"value": 256,
+"branch": "Server",
+"doc": "Trigger flags (bit mask) of a server CTrigger: which condition edges fire it (trailing = becomes false, rising = becomes true), fire once, enabled, random action, node disabled, multi-difficulty, current true state, named.",
+"uses": 0,
+"example": ""
+},
+"TF_IsNamed": {
+"value": 512,
+"branch": "Server",
+"doc": "Trigger flags (bit mask) of a server CTrigger: which condition edges fire it (trailing = becomes false, rising = becomes true), fire once, enabled, random action, node disabled, multi-difficulty, current true state, named.",
+"uses": 0,
+"example": ""
+}
+},
+"CWallMapSrv": {
+"WCT_Destroyed": {
+"value": 0,
+"branch": "Server",
+"doc": "Wall map change type on the server (from the names): destroyed, on the wall, off the wall.",
+"uses": 1,
+"example": "Scripts/Server/classes/character/character.usl:3374"
+},
+"WCT_OnWall": {
+"value": 1,
+"branch": "Server",
+"doc": "Wall map change type on the server (from the names): destroyed, on the wall, off the wall.",
+"uses": 0,
+"example": ""
+},
+"WCT_OffWall": {
+"value": 2,
+"branch": "Server",
+"doc": "Wall map change type on the server (from the names): destroyed, on the wall, off the wall.",
+"uses": 0,
+"example": ""
+}
+},
+"CAiObjWrap": {
+"AS_StandGround": {
+"value": 0,
+"branch": "Ai",
+"doc": "Aggression stance of a unit, as the AI reads / sets it on a CAiObjWrap: stand ground, defensive, aggressive.",
+"uses": 0,
+"example": ""
+},
+"AS_Defensive": {
+"value": 1,
+"branch": "Ai",
+"doc": "Aggression stance of a unit, as the AI reads / sets it on a CAiObjWrap: stand ground, defensive, aggressive.",
+"uses": 0,
+"example": ""
+},
+"AS_Aggressive": {
+"value": 2,
+"branch": "Ai",
+"doc": "Aggression stance of a unit, as the AI reads / sets it on a CAiObjWrap: stand ground, defensive, aggressive.",
+"uses": 0,
+"example": ""
+}
+},
+"CAiAttackInfo": {
+"AT_Infantry": {
+"value": 1,
+"branch": "Ai",
+"doc": "Bit flags of the unit kinds in an AI attack (CAiAttackInfo): infantry, cavalry (riders / animals), vehicles, ships; NotPresent / Closed / Ranged / Support describe the attack group.",
+"uses": 2,
+"example": "Scripts/Ai/Modules/AiModuleFightDefault.usl:808"
+},
+"AT_Cavalry": {
+"value": 2,
+"branch": "Ai",
+"doc": "Bit flags of the unit kinds in an AI attack (CAiAttackInfo): infantry, cavalry (riders / animals), vehicles, ships; NotPresent / Closed / Ranged / Support describe the attack group.",
+"uses": 1,
+"example": "Scripts/Ai/Modules/AiModuleFightDefault.usl:809"
+},
+"AT_Vehicles": {
+"value": 4,
+"branch": "Ai",
+"doc": "Bit flags of the unit kinds in an AI attack (CAiAttackInfo): infantry, cavalry (riders / animals), vehicles, ships; NotPresent / Closed / Ranged / Support describe the attack group.",
+"uses": 2,
+"example": "Scripts/Ai/Modules/AiModuleFightDefault.usl:810"
+},
+"AT_Ships": {
+"value": 8,
+"branch": "Ai",
+"doc": "Bit flags of the unit kinds in an AI attack (CAiAttackInfo): infantry, cavalry (riders / animals), vehicles, ships; NotPresent / Closed / Ranged / Support describe the attack group.",
+"uses": 5,
+"example": "Scripts/Ai/goals/AiGoalDisturbAttack.usl:1660"
+},
+"AT_NotPresent": {
+"value": 16,
+"branch": "Ai",
+"doc": "Bit flags of the unit kinds in an AI attack (CAiAttackInfo): infantry, cavalry (riders / animals), vehicles, ships; NotPresent / Closed / Ranged / Support describe the attack group.",
+"uses": 6,
+"example": "Scripts/Ai/goals/AiGoalManageMarketPlaces.usl:869"
+},
+"AT_Closed": {
+"value": 128,
+"branch": "Ai",
+"doc": "Bit flags of the unit kinds in an AI attack (CAiAttackInfo): infantry, cavalry (riders / animals), vehicles, ships; NotPresent / Closed / Ranged / Support describe the attack group.",
+"uses": 1,
+"example": "Scripts/Ai/Modules/AiModuleFightDefault.usl:807"
+},
+"AT_Ranged": {
+"value": 256,
+"branch": "Ai",
+"doc": "Bit flags of the unit kinds in an AI attack (CAiAttackInfo): infantry, cavalry (riders / animals), vehicles, ships; NotPresent / Closed / Ranged / Support describe the attack group.",
+"uses": 1,
+"example": "Scripts/Ai/Modules/AiModuleFightDefault.usl:806"
+},
+"AT_Support": {
+"value": -2147483648,
+"branch": "Ai",
+"doc": "Bit flags of the unit kinds in an AI attack (CAiAttackInfo): infantry, cavalry (riders / animals), vehicles, ships; NotPresent / Closed / Ranged / Support describe the attack group.",
+"uses": 0,
+"example": ""
+}
+},
+"CAiAllocation": {
+"DIDCM_None": {
+"value": 0,
+"branch": "Ai",
+"doc": "Target mode of an AI allocation (from the names): none, a wall object, an area.",
+"uses": 0,
+"example": ""
+},
+"DIDCM_ObjTargetWall": {
+"value": 1,
+"branch": "Ai",
+"doc": "Target mode of an AI allocation (from the names): none, a wall object, an area.",
+"uses": 1,
+"example": "Scripts/Ai/tasks/AiTaskRepairBuilding.usl:158"
+},
+"DIDCM_ObjTargetArea": {
+"value": 2,
+"branch": "Ai",
+"doc": "Target mode of an AI allocation (from the names): none, a wall object, an area.",
+"uses": 1,
+"example": "Scripts/Ai/tasks/AiTaskRepairBuilding.usl:160"
+}
+},
+"CAiTask": {
+"TS_Invalid": {
+"value": -1,
+"branch": "Ai",
+"doc": "State of an AI task (CAiTask.GetState): invalid, initialised, started, waiting for resources, running, completed, not possible, aborted.",
+"uses": 0,
+"example": ""
+},
+"TS_Init": {
+"value": 0,
+"branch": "Ai",
+"doc": "State of an AI task (CAiTask.GetState): invalid, initialised, started, waiting for resources, running, completed, not possible, aborted.",
+"uses": 0,
+"example": ""
+},
+"TS_Start": {
+"value": 1,
+"branch": "Ai",
+"doc": "State of an AI task (CAiTask.GetState): invalid, initialised, started, waiting for resources, running, completed, not possible, aborted.",
+"uses": 0,
+"example": ""
+},
+"TS_WaitingForResources": {
+"value": 2,
+"branch": "Ai",
+"doc": "State of an AI task (CAiTask.GetState): invalid, initialised, started, waiting for resources, running, completed, not possible, aborted.",
+"uses": 0,
+"example": ""
+},
+"TS_Running": {
+"value": 3,
+"branch": "Ai",
+"doc": "State of an AI task (CAiTask.GetState): invalid, initialised, started, waiting for resources, running, completed, not possible, aborted.",
+"uses": 0,
+"example": ""
+},
+"TS_Completed": {
+"value": 4,
+"branch": "Ai",
+"doc": "State of an AI task (CAiTask.GetState): invalid, initialised, started, waiting for resources, running, completed, not possible, aborted.",
+"uses": 0,
+"example": ""
+},
+"TS_NotPossible": {
+"value": 5,
+"branch": "Ai",
+"doc": "State of an AI task (CAiTask.GetState): invalid, initialised, started, waiting for resources, running, completed, not possible, aborted.",
+"uses": 0,
+"example": ""
+},
+"TS_Aborted": {
+"value": 6,
+"branch": "Ai",
+"doc": "State of an AI task (CAiTask.GetState): invalid, initialised, started, waiting for resources, running, completed, not possible, aborted.",
+"uses": 0,
+"example": ""
+}
+},
+"CTransformController": {
+"TS_Translate": {
+"value": 0,
+"branch": "Client",
+"doc": "Transform mode of the level editor transform gizmo: move or rotate.",
+"uses": 0,
+"example": ""
+},
+"TS_Rotate": {
+"value": 1,
+"branch": "Client",
+"doc": "Transform mode of the level editor transform gizmo: move or rotate.",
+"uses": 0,
+"example": ""
+},
+"MA_NONE": {
+"value": 0,
+"branch": "Client",
+"doc": "Axis mask of the level editor transform gizmo (bit flags): X = 1, Y = 2, Z = 4 and their combinations.",
+"uses": 0,
+"example": ""
+},
+"MA_X": {
+"value": 1,
+"branch": "Client",
+"doc": "Axis mask of the level editor transform gizmo (bit flags): X = 1, Y = 2, Z = 4 and their combinations.",
+"uses": 0,
+"example": ""
+},
+"MA_Y": {
+"value": 2,
+"branch": "Client",
+"doc": "Axis mask of the level editor transform gizmo (bit flags): X = 1, Y = 2, Z = 4 and their combinations.",
+"uses": 0,
+"example": ""
+},
+"MA_Z": {
+"value": 4,
+"branch": "Client",
+"doc": "Axis mask of the level editor transform gizmo (bit flags): X = 1, Y = 2, Z = 4 and their combinations.",
+"uses": 0,
+"example": ""
+},
+"MA_XY": {
+"value": 3,
+"branch": "Client",
+"doc": "Axis mask of the level editor transform gizmo (bit flags): X = 1, Y = 2, Z = 4 and their combinations.",
+"uses": 0,
+"example": ""
+},
+"MA_XZ": {
+"value": 5,
+"branch": "Client",
+"doc": "Axis mask of the level editor transform gizmo (bit flags): X = 1, Y = 2, Z = 4 and their combinations.",
+"uses": 0,
+"example": ""
+},
+"MA_YZ": {
+"value": 6,
+"branch": "Client",
+"doc": "Axis mask of the level editor transform gizmo (bit flags): X = 1, Y = 2, Z = 4 and their combinations.",
+"uses": 0,
+"example": ""
+}
+},
+"CTribeViewLayoutMgr": {
+"ITS_Off": {
+"value": 0,
+"branch": "Client",
+"doc": "Display state of an item in the tribe view layout (from the names): off, appearing, on, hiding.",
+"uses": 0,
+"example": ""
+},
+"ITS_Appear": {
+"value": 1,
+"branch": "Client",
+"doc": "Display state of an item in the tribe view layout (from the names): off, appearing, on, hiding.",
+"uses": 0,
+"example": ""
+},
+"ITS_On": {
+"value": 2,
+"branch": "Client",
+"doc": "Display state of an item in the tribe view layout (from the names): off, appearing, on, hiding.",
+"uses": 0,
+"example": ""
+},
+"ITS_Hiding": {
+"value": 3,
+"branch": "Client",
+"doc": "Display state of an item in the tribe view layout (from the names): off, appearing, on, hiding.",
+"uses": 0,
+"example": ""
+}
+},
+"CUIMgr.TFeedbackFrame": {
+"OT_Invalid": {
+"value": -1,
+"branch": "Client",
+"doc": "Owner type of a UI feedback frame (from the names): invalid or a window.",
+"uses": 0,
+"example": ""
+},
+"OT_Window": {
+"value": 0,
+"branch": "Client",
+"doc": "Owner type of a UI feedback frame (from the names): invalid or a window.",
+"uses": 1,
+"example": "Scripts/Game/UI/QuestWindow.usl:482"
+}
+},
+"CInputController": {
+"MT_Invalid": {
+"value": -1,
+"branch": "Client",
+"doc": "Input message type passed to an input controller's HandleMsg (p_dwType): mouse move / buttons / double clicks / wheel, key down / up, tick, application activated / deactivated.",
+"uses": 0,
+"example": ""
+},
+"MT_MouseMove": {
+"value": 0,
+"branch": "Client",
+"doc": "Input message type passed to an input controller's HandleMsg (p_dwType): mouse move / buttons / double clicks / wheel, key down / up, tick, application activated / deactivated.",
+"uses": 23,
+"example": "leveled/Scripts/trigger/ViewActionCreate.usl:1188"
+},
+"MT_MouseLBtnDown": {
+"value": 1,
+"branch": "Client",
+"doc": "Input message type passed to an input controller's HandleMsg (p_dwType): mouse move / buttons / double clicks / wheel, key down / up, tick, application activated / deactivated.",
+"uses": 26,
+"example": "leveled/Scripts/controller/BlockController.usl:53"
+},
+"MT_MouseRBtnDown": {
+"value": 2,
+"branch": "Client",
+"doc": "Input message type passed to an input controller's HandleMsg (p_dwType): mouse move / buttons / double clicks / wheel, key down / up, tick, application activated / deactivated.",
+"uses": 23,
+"example": "leveled/Scripts/controller/BlockController.usl:48"
+},
+"MT_MouseLBtnUp": {
+"value": 3,
+"branch": "Client",
+"doc": "Input message type passed to an input controller's HandleMsg (p_dwType): mouse move / buttons / double clicks / wheel, key down / up, tick, application activated / deactivated.",
+"uses": 30,
+"example": "leveled/Scripts/controller/BlockController.usl:93"
+},
+"MT_MouseRBtnUp": {
+"value": 4,
+"branch": "Client",
+"doc": "Input message type passed to an input controller's HandleMsg (p_dwType): mouse move / buttons / double clicks / wheel, key down / up, tick, application activated / deactivated.",
+"uses": 19,
+"example": "leveled/Scripts/controller/BlockController.usl:148"
+},
+"MT_MouseLBtnDoubleClick": {
+"value": 5,
+"branch": "Client",
+"doc": "Input message type passed to an input controller's HandleMsg (p_dwType): mouse move / buttons / double clicks / wheel, key down / up, tick, application activated / deactivated.",
+"uses": 3,
+"example": "leveled/Scripts/controller/ObjCreator.usl:96"
+},
+"MT_MouseRBtnDoubleClick": {
+"value": 6,
+"branch": "Client",
+"doc": "Input message type passed to an input controller's HandleMsg (p_dwType): mouse move / buttons / double clicks / wheel, key down / up, tick, application activated / deactivated.",
+"uses": 6,
+"example": "Scripts/Game/controller/CameraController.usl:278"
+},
+"MT_KeyDown": {
+"value": 7,
+"branch": "Client",
+"doc": "Input message type passed to an input controller's HandleMsg (p_dwType): mouse move / buttons / double clicks / wheel, key down / up, tick, application activated / deactivated.",
+"uses": 7,
+"example": "leveled/Scripts/controller/CameraControllerSequence.usl:99"
+},
+"MT_KeyUp": {
+"value": 8,
+"branch": "Client",
+"doc": "Input message type passed to an input controller's HandleMsg (p_dwType): mouse move / buttons / double clicks / wheel, key down / up, tick, application activated / deactivated.",
+"uses": 2,
+"example": "leveled/Scripts/controller/MainController.usl:294"
+},
+"MT_MouseWheel": {
+"value": 9,
+"branch": "Client",
+"doc": "Input message type passed to an input controller's HandleMsg (p_dwType): mouse move / buttons / double clicks / wheel, key down / up, tick, application activated / deactivated.",
+"uses": 6,
+"example": "leveled/Scripts/controller/CameraController.usl:106"
+},
+"MT_MouseMBtnDown": {
+"value": 10,
+"branch": "Client",
+"doc": "Input message type passed to an input controller's HandleMsg (p_dwType): mouse move / buttons / double clicks / wheel, key down / up, tick, application activated / deactivated.",
+"uses": 7,
+"example": "leveled/Scripts/controller/CameraControllerSequence.usl:97"
+},
+"MT_MouseMBtnUp": {
+"value": 11,
+"branch": "Client",
+"doc": "Input message type passed to an input controller's HandleMsg (p_dwType): mouse move / buttons / double clicks / wheel, key down / up, tick, application activated / deactivated.",
+"uses": 7,
+"example": "leveled/Scripts/controller/CameraControllerSequence.usl:98"
+},
+"MT_MouseMBtnDoubleClick": {
+"value": 12,
+"branch": "Client",
+"doc": "Input message type passed to an input controller's HandleMsg (p_dwType): mouse move / buttons / double clicks / wheel, key down / up, tick, application activated / deactivated.",
+"uses": 3,
+"example": "leveled/Scripts/controller/WallController.usl:130"
+},
+"MT_Tick": {
+"value": 13,
+"branch": "Client",
+"doc": "Input message type passed to an input controller's HandleMsg (p_dwType): mouse move / buttons / double clicks / wheel, key down / up, tick, application activated / deactivated.",
+"uses": 15,
+"example": "leveled/Scripts/controller/MainController.usl:308"
+},
+"MT_AppActivate": {
+"value": 14,
+"branch": "Client",
+"doc": "Input message type passed to an input controller's HandleMsg (p_dwType): mouse move / buttons / double clicks / wheel, key down / up, tick, application activated / deactivated.",
+"uses": 1,
+"example": "Scripts/Game/controller/MainController.usl:248"
+},
+"MT_AppDeActivate": {
+"value": 15,
+"branch": "Client",
+"doc": "Input message type passed to an input controller's HandleMsg (p_dwType): mouse move / buttons / double clicks / wheel, key down / up, tick, application activated / deactivated.",
+"uses": 1,
+"example": "Scripts/Game/controller/MainController.usl:250"
+},
+"MT_FORCE_DWORD": {
+"value": 2147483647,
+"branch": "Client",
+"doc": "Input message type passed to an input controller's HandleMsg (p_dwType): mouse move / buttons / double clicks / wheel, key down / up, tick, application activated / deactivated.",
+"uses": 0,
+"example": ""
+},
+"MF_Repeat": {
+"value": -2147483648,
+"branch": "Client",
+"doc": "Input message flag: the key message is an auto-repeat (key held down).",
+"uses": 0,
+"example": ""
+}
+},
+"CCameraControllerBase": {
+"ScreenBorder_Left": {
+"value": 1,
+"branch": "Client",
+"doc": "Bit flags of the screen borders the mouse touches (camera scrolling at the screen edge).",
+"uses": 0,
+"example": ""
+},
+"ScreenBorder_Right": {
+"value": 2,
+"branch": "Client",
+"doc": "Bit flags of the screen borders the mouse touches (camera scrolling at the screen edge).",
+"uses": 0,
+"example": ""
+},
+"ScreenBorder_Top": {
+"value": 4,
+"branch": "Client",
+"doc": "Bit flags of the screen borders the mouse touches (camera scrolling at the screen edge).",
+"uses": 0,
+"example": ""
+},
+"ScreenBorder_Bottom": {
+"value": 8,
+"branch": "Client",
+"doc": "Bit flags of the screen borders the mouse touches (camera scrolling at the screen edge).",
+"uses": 0,
+"example": ""
+}
+},
+"CSoundMgrCln": {
+"SOUND_VOLTRACK_MUSIC": {
+"value": 1,
+"branch": "Client",
+"doc": "Volume track of a sound on the client (each has its own volume setting): music, speech / unit acknowledgements, atmosphere, 3D sounds, global sounds, cutscenes.",
+"uses": 6,
+"example": "Scripts/Game/UI/OptionsMenu.usl:802"
+},
+"SOUND_VOLTRACK_SPEECH_ACK": {
+"value": 2,
+"branch": "Client",
+"doc": "Volume track of a sound on the client (each has its own volume setting): music, speech / unit acknowledgements, atmosphere, 3D sounds, global sounds, cutscenes.",
+"uses": 60,
+"example": "Scripts/Game/Game.usl:618"
+},
+"SOUND_VOLTRACK_ATMO": {
+"value": 3,
+"branch": "Client",
+"doc": "Volume track of a sound on the client (each has its own volume setting): music, speech / unit acknowledgements, atmosphere, 3D sounds, global sounds, cutscenes.",
+"uses": 6,
+"example": "Scripts/Game/UI/OptionsMenu.usl:804"
+},
+"SOUND_VOLTRACK_3DSOUND": {
+"value": 4,
+"branch": "Client",
+"doc": "Volume track of a sound on the client (each has its own volume setting): music, speech / unit acknowledgements, atmosphere, 3D sounds, global sounds, cutscenes.",
+"uses": 10,
+"example": "Scripts/Game/UI/OptionsMenu.usl:810"
+},
+"SOUND_VOLTRACK_GLOBAL": {
+"value": 5,
+"branch": "Client",
+"doc": "Volume track of a sound on the client (each has its own volume setting): music, speech / unit acknowledgements, atmosphere, 3D sounds, global sounds, cutscenes.",
+"uses": 51,
+"example": "Scripts/Game/Game.usl:506"
+},
+"SOUND_VOLTRACK_CUTSCENE": {
+"value": 6,
+"branch": "Client",
+"doc": "Volume track of a sound on the client (each has its own volume setting): music, speech / unit acknowledgements, atmosphere, 3D sounds, global sounds, cutscenes.",
+"uses": 6,
+"example": "Scripts/Game/UI/OptionsMenu.usl:808"
+}
+},
+"CSubscriptionMgr": {
+"CT_ObjBase": {
+"value": 1,
+"branch": "Client",
+"doc": "Change types (bit mask) for CSubscriptionMgr subscriptions (SubscribeObjChanges): which changes of an object or player send an event to the subscribed window: object base data, inventory, attributes, new / lost player characters and units, tech tree, owner; CT_All = every change.",
+"uses": 0,
+"example": ""
+},
+"CT_ObjInventory": {
+"value": 2,
+"branch": "Client",
+"doc": "Change types (bit mask) for CSubscriptionMgr subscriptions (SubscribeObjChanges): which changes of an object or player send an event to the subscribed window: object base data, inventory, attributes, new / lost player characters and units, tech tree, owner; CT_All = every change.",
+"uses": 5,
+"example": "Scripts/Game/UI/NewPyramid.usl:143"
+},
+"CT_ObjAttribs": {
+"value": 4,
+"branch": "Client",
+"doc": "Change types (bit mask) for CSubscriptionMgr subscriptions (SubscribeObjChanges): which changes of an object or player send an event to the subscribed window: object base data, inventory, attributes, new / lost player characters and units, tech tree, owner; CT_All = every change.",
+"uses": 38,
+"example": "Scripts/Game/UI/PyramidCard.usl:88"
+},
+"CT_NewPlayerChar": {
+"value": 8,
+"branch": "Client",
+"doc": "Change types (bit mask) for CSubscriptionMgr subscriptions (SubscribeObjChanges): which changes of an object or player send an event to the subscribed window: object base data, inventory, attributes, new / lost player characters and units, tech tree, owner; CT_All = every change.",
+"uses": 2,
+"example": "Scripts/Game/mgr/IconMgr.usl:161"
+},
+"CT_LostPlayerChar": {
+"value": 16,
+"branch": "Client",
+"doc": "Change types (bit mask) for CSubscriptionMgr subscriptions (SubscribeObjChanges): which changes of an object or player send an event to the subscribed window: object base data, inventory, attributes, new / lost player characters and units, tech tree, owner; CT_All = every change.",
+"uses": 3,
+"example": "Scripts/Game/mgr/IconMgr.usl:47"
+},
+"CT_TechTree": {
+"value": 32,
+"branch": "Client",
+"doc": "Change types (bit mask) for CSubscriptionMgr subscriptions (SubscribeObjChanges): which changes of an object or player send an event to the subscribed window: object base data, inventory, attributes, new / lost player characters and units, tech tree, owner; CT_All = every change.",
+"uses": 2,
+"example": "Scripts/Game/UI/CommandBarEx/CommandBar.usl:3460"
+},
+"CT_NewPlayerUnit": {
+"value": 64,
+"branch": "Client",
+"doc": "Change types (bit mask) for CSubscriptionMgr subscriptions (SubscribeObjChanges): which changes of an object or player send an event to the subscribed window: object base data, inventory, attributes, new / lost player characters and units, tech tree, owner; CT_All = every change.",
+"uses": 6,
+"example": "Scripts/Game/UI/NewPyramid.usl:142"
+},
+"CT_LostPlayerUnit": {
+"value": 128,
+"branch": "Client",
+"doc": "Change types (bit mask) for CSubscriptionMgr subscriptions (SubscribeObjChanges): which changes of an object or player send an event to the subscribed window: object base data, inventory, attributes, new / lost player characters and units, tech tree, owner; CT_All = every change.",
+"uses": 13,
+"example": "Scripts/Game/UI/PyramidCard.usl:92"
+},
+"CT_Owner": {
+"value": 256,
+"branch": "Client",
+"doc": "Change types (bit mask) for CSubscriptionMgr subscriptions (SubscribeObjChanges): which changes of an object or player send an event to the subscribed window: object base data, inventory, attributes, new / lost player characters and units, tech tree, owner; CT_All = every change.",
+"uses": 3,
+"example": "Scripts/Game/UI/IngameScreen.usl:979"
+},
+"CT_All": {
+"value": -1,
+"branch": "Client",
+"doc": "Change types (bit mask) for CSubscriptionMgr subscriptions (SubscribeObjChanges): which changes of an object or player send an event to the subscribed window: object base data, inventory, attributes, new / lost player characters and units, tech tree, owner; CT_All = every change.",
+"uses": 0,
+"example": ""
+}
+},
+"CActor": {
+"EF_Visible": {
+"value": 1,
+"branch": "Client",
+"doc": "Flag of a CActor (from the name): visible.",
+"uses": 0,
+"example": ""
+}
+},
+"CObj.CBlendAnimDesc": {
+"AM_Still": {
+"value": 0,
+"branch": "Client",
+"doc": "Play mode of a blend / overlay animation (CObj.CBlendAnimDesc): still (one frame), forward once, forward loop, backward once, backward loop.",
+"uses": 8,
+"example": "Scripts/Game/Game.usl:3252"
+},
+"AM_Forward": {
+"value": 1,
+"branch": "Client",
+"doc": "Play mode of a blend / overlay animation (CObj.CBlendAnimDesc): still (one frame), forward once, forward loop, backward once, backward loop.",
+"uses": 0,
+"example": ""
+},
+"AM_ForwardLoop": {
+"value": 3,
+"branch": "Client",
+"doc": "Play mode of a blend / overlay animation (CObj.CBlendAnimDesc): still (one frame), forward once, forward loop, backward once, backward loop.",
+"uses": 1,
+"example": "Scripts/Game/Game.usl:3218"
+},
+"AM_Backward": {
+"value": 2,
+"branch": "Client",
+"doc": "Play mode of a blend / overlay animation (CObj.CBlendAnimDesc): still (one frame), forward once, forward loop, backward once, backward loop.",
+"uses": 0,
+"example": ""
+},
+"AM_BackwardLoop": {
+"value": 4,
+"branch": "Client",
+"doc": "Play mode of a blend / overlay animation (CObj.CBlendAnimDesc): still (one frame), forward once, forward loop, backward once, backward loop.",
+"uses": 0,
+"example": ""
+}
+},
+"CMiniMap": {
+"LT_Scape": {
+"value": 1,
+"branch": "Client",
+"doc": "Minimap layers (bit mask, CMiniMap.SetEnabledLayers): landscape, forest, resources, items, buildings, units, passability, game mode objects; LT_All = all.",
+"uses": 4,
+"example": "leveled/Scripts/options/ViewMiniMap.usl:39"
+},
+"LT_Forest": {
+"value": 2,
+"branch": "Client",
+"doc": "Minimap layers (bit mask, CMiniMap.SetEnabledLayers): landscape, forest, resources, items, buildings, units, passability, game mode objects; LT_All = all.",
+"uses": 4,
+"example": "leveled/Scripts/options/ViewMiniMap.usl:47"
+},
+"LT_Resources": {
+"value": 4,
+"branch": "Client",
+"doc": "Minimap layers (bit mask, CMiniMap.SetEnabledLayers): landscape, forest, resources, items, buildings, units, passability, game mode objects; LT_All = all.",
+"uses": 4,
+"example": "leveled/Scripts/options/ViewMiniMap.usl:43"
+},
+"LT_Items": {
+"value": 8,
+"branch": "Client",
+"doc": "Minimap layers (bit mask, CMiniMap.SetEnabledLayers): landscape, forest, resources, items, buildings, units, passability, game mode objects; LT_All = all.",
+"uses": 2,
+"example": "leveled/Scripts/options/ViewMiniMap.usl:51"
+},
+"LT_Buildings": {
+"value": 16,
+"branch": "Client",
+"doc": "Minimap layers (bit mask, CMiniMap.SetEnabledLayers): landscape, forest, resources, items, buildings, units, passability, game mode objects; LT_All = all.",
+"uses": 2,
+"example": "leveled/Scripts/options/ViewMiniMap.usl:55"
+},
+"LT_Units": {
+"value": 32,
+"branch": "Client",
+"doc": "Minimap layers (bit mask, CMiniMap.SetEnabledLayers): landscape, forest, resources, items, buildings, units, passability, game mode objects; LT_All = all.",
+"uses": 2,
+"example": "leveled/Scripts/options/ViewMiniMap.usl:59"
+},
+"LT_Passability": {
+"value": 64,
+"branch": "Client",
+"doc": "Minimap layers (bit mask, CMiniMap.SetEnabledLayers): landscape, forest, resources, items, buildings, units, passability, game mode objects; LT_All = all.",
+"uses": 0,
+"example": ""
+},
+"LT_GameModeObjects": {
+"value": 128,
+"branch": "Client",
+"doc": "Minimap layers (bit mask, CMiniMap.SetEnabledLayers): landscape, forest, resources, items, buildings, units, passability, game mode objects; LT_All = all.",
+"uses": 0,
+"example": ""
+},
+"LT_All": {
+"value": -1,
+"branch": "Client",
+"doc": "Minimap layers (bit mask, CMiniMap.SetEnabledLayers): landscape, forest, resources, items, buildings, units, passability, game mode objects; LT_All = all.",
+"uses": 1,
+"example": "Scripts/Game/UI/MiniMap2.usl:195"
+},
+"MB_Left": {
+"value": 1,
+"branch": "Client",
+"doc": "Mouse button flags of a minimap click: left / right / middle button down, or the button released (\u2026Up).",
+"uses": 7,
+"example": "leveled/Scripts/controller/CameraControllerGame.usl:211"
+},
+"MB_Right": {
+"value": 2,
+"branch": "Client",
+"doc": "Mouse button flags of a minimap click: left / right / middle button down, or the button released (\u2026Up).",
+"uses": 2,
+"example": "leveled/Scripts/controller/CameraControllerGame.usl:212"
+},
+"MB_Middle": {
+"value": 4,
+"branch": "Client",
+"doc": "Mouse button flags of a minimap click: left / right / middle button down, or the button released (\u2026Up).",
+"uses": 2,
+"example": "leveled/Scripts/controller/CameraControllerGame.usl:213"
+},
+"MB_LeftUp": {
+"value": 8,
+"branch": "Client",
+"doc": "Mouse button flags of a minimap click: left / right / middle button down, or the button released (\u2026Up).",
+"uses": 1,
+"example": "Scripts/Game/UI/MiniMap2.usl:159"
+},
+"MB_RightUp": {
+"value": 16,
+"branch": "Client",
+"doc": "Mouse button flags of a minimap click: left / right / middle button down, or the button released (\u2026Up).",
+"uses": 5,
+"example": "Scripts/Game/UI/MiniMap2.usl:160"
+},
+"MB_MiddleUp": {
+"value": 32,
+"branch": "Client",
+"doc": "Mouse button flags of a minimap click: left / right / middle button down, or the button released (\u2026Up).",
+"uses": 0,
+"example": ""
+}
+},
+"CPopUpHelp": {
+"COL_GOOD": {
+"value": 0,
+"branch": "Client",
+"doc": "Colour class of a line in a popup help / tooltip: good (green), neutral, bad (red).",
+"uses": 0,
+"example": ""
+},
+"COL_NEUTRAL": {
+"value": 1,
+"branch": "Client",
+"doc": "Colour class of a line in a popup help / tooltip: good (green), neutral, bad (red).",
+"uses": 0,
+"example": ""
+},
+"COL_BAD": {
+"value": 2,
+"branch": "Client",
+"doc": "Colour class of a line in a popup help / tooltip: good (green), neutral, bad (red).",
+"uses": 0,
+"example": ""
+}
+},
+"CWallMapCln": {
+"WC_Wall": {
+"value": 0,
+"branch": "Client",
+"doc": "Wall map piece class on the client: wall, gate, tower, trap, siege; Invalid = none.",
+"uses": 1,
+"example": "Scripts/Game/controller/PlaceController.usl:242"
+},
+"WC_Gate": {
+"value": 1,
+"branch": "Client",
+"doc": "Wall map piece class on the client: wall, gate, tower, trap, siege; Invalid = none.",
+"uses": 1,
+"example": "Scripts/Game/controller/PlaceController.usl:243"
+},
+"WC_Tower": {
+"value": 2,
+"branch": "Client",
+"doc": "Wall map piece class on the client: wall, gate, tower, trap, siege; Invalid = none.",
+"uses": 1,
+"example": "Scripts/Game/controller/PlaceController.usl:244"
+},
+"WC_Trap": {
+"value": 3,
+"branch": "Client",
+"doc": "Wall map piece class on the client: wall, gate, tower, trap, siege; Invalid = none.",
+"uses": 1,
+"example": "Scripts/Game/controller/PlaceController.usl:245"
+},
+"WC_Siege": {
+"value": 4,
+"branch": "Client",
+"doc": "Wall map piece class on the client: wall, gate, tower, trap, siege; Invalid = none.",
+"uses": 1,
+"example": "Scripts/Game/controller/PlaceController.usl:246"
+},
+"WC_Invalid": {
+"value": -1,
+"branch": "Client",
+"doc": "Wall map piece class on the client: wall, gate, tower, trap, siege; Invalid = none.",
+"uses": 1,
+"example": "Scripts/Game/controller/PlaceController.usl:247"
+}
+},
+"CLevelInfoClient": {
+"UF_PlayerSlot0": {
+"value": 1,
+"branch": "Client",
+"doc": "Update flags (bit mask) of the client level info: which parts changed / are sent: player slots 0-7, level attributes, colour map, level picture, save game flag; UF_All = everything.",
+"uses": 0,
+"example": ""
+},
+"UF_PlayerSlot1": {
+"value": 2,
+"branch": "Client",
+"doc": "Update flags (bit mask) of the client level info: which parts changed / are sent: player slots 0-7, level attributes, colour map, level picture, save game flag; UF_All = everything.",
+"uses": 0,
+"example": ""
+},
+"UF_PlayerSlot2": {
+"value": 4,
+"branch": "Client",
+"doc": "Update flags (bit mask) of the client level info: which parts changed / are sent: player slots 0-7, level attributes, colour map, level picture, save game flag; UF_All = everything.",
+"uses": 0,
+"example": ""
+},
+"UF_PlayerSlot3": {
+"value": 8,
+"branch": "Client",
+"doc": "Update flags (bit mask) of the client level info: which parts changed / are sent: player slots 0-7, level attributes, colour map, level picture, save game flag; UF_All = everything.",
+"uses": 0,
+"example": ""
+},
+"UF_PlayerSlot4": {
+"value": 16,
+"branch": "Client",
+"doc": "Update flags (bit mask) of the client level info: which parts changed / are sent: player slots 0-7, level attributes, colour map, level picture, save game flag; UF_All = everything.",
+"uses": 0,
+"example": ""
+},
+"UF_PlayerSlot5": {
+"value": 32,
+"branch": "Client",
+"doc": "Update flags (bit mask) of the client level info: which parts changed / are sent: player slots 0-7, level attributes, colour map, level picture, save game flag; UF_All = everything.",
+"uses": 0,
+"example": ""
+},
+"UF_PlayerSlot6": {
+"value": 64,
+"branch": "Client",
+"doc": "Update flags (bit mask) of the client level info: which parts changed / are sent: player slots 0-7, level attributes, colour map, level picture, save game flag; UF_All = everything.",
+"uses": 0,
+"example": ""
+},
+"UF_PlayerSlot7": {
+"value": 128,
+"branch": "Client",
+"doc": "Update flags (bit mask) of the client level info: which parts changed / are sent: player slots 0-7, level attributes, colour map, level picture, save game flag; UF_All = everything.",
+"uses": 0,
+"example": ""
+},
+"UF_LevelAttribs": {
+"value": 256,
+"branch": "Client",
+"doc": "Update flags (bit mask) of the client level info: which parts changed / are sent: player slots 0-7, level attributes, colour map, level picture, save game flag; UF_All = everything.",
+"uses": 0,
+"example": ""
+},
+"UF_ColorMap": {
+"value": 512,
+"branch": "Client",
+"doc": "Update flags (bit mask) of the client level info: which parts changed / are sent: player slots 0-7, level attributes, colour map, level picture, save game flag; UF_All = everything.",
+"uses": 0,
+"example": ""
+},
+"UF_LevelPicture": {
+"value": 1024,
+"branch": "Client",
+"doc": "Update flags (bit mask) of the client level info: which parts changed / are sent: player slots 0-7, level attributes, colour map, level picture, save game flag; UF_All = everything.",
+"uses": 0,
+"example": ""
+},
+"UF_SaveGame": {
+"value": 2048,
+"branch": "Client",
+"doc": "Update flags (bit mask) of the client level info: which parts changed / are sent: player slots 0-7, level attributes, colour map, level picture, save game flag; UF_All = everything.",
+"uses": 0,
+"example": ""
+},
+"UF_All": {
+"value": -1,
+"branch": "Client",
+"doc": "Update flags (bit mask) of the client level info: which parts changed / are sent: player slots 0-7, level attributes, colour map, level picture, save game flag; UF_All = everything.",
+"uses": 0,
+"example": ""
+}
+},
+"CBoxLayout": {
+"BT_Fixed": {
+"value": 0,
+"branch": "Client",
+"doc": "Size type of a cell in a box layout: fixed size, proportional, or fill the rest.",
+"uses": 38,
+"example": "leveled/Scripts/options/TTEditor.usl:1992"
+},
+"BT_Prop": {
+"value": 1,
+"branch": "Client",
+"doc": "Size type of a cell in a box layout: fixed size, proportional, or fill the rest.",
+"uses": 4,
+"example": "leveled/Scripts/sound/AtmoProperties.usl:363"
+},
+"BT_Fill": {
+"value": 2,
+"branch": "Client",
+"doc": "Size type of a cell in a box layout: fixed size, proportional, or fill the rest.",
+"uses": 32,
+"example": "leveled/Scripts/options/TTEditor.usl:1965"
+}
+},
+"Msg": {
+"KM_NONE": {
+"value": 0,
+"branch": "Client",
+"doc": "Key modifier flags of a UI message (bit mask): Shift, Control, Alt.",
+"uses": 0,
+"example": ""
+},
+"KM_SHIFT": {
+"value": 1,
+"branch": "Client",
+"doc": "Key modifier flags of a UI message (bit mask): Shift, Control, Alt.",
+"uses": 34,
+"example": "leveled/Scripts/trigger/ViewActionCreate.usl:1186"
+},
+"KM_CONTROL": {
+"value": 2,
+"branch": "Client",
+"doc": "Key modifier flags of a UI message (bit mask): Shift, Control, Alt.",
+"uses": 26,
+"example": "leveled/Scripts/controller/MainController.usl:289"
+},
+"KM_ALT": {
+"value": 4,
+"branch": "Client",
+"doc": "Key modifier flags of a UI message (bit mask): Shift, Control, Alt.",
+"uses": 12,
+"example": "leveled/Scripts/controller/CameraControllerGame.usl:208"
+}
+},
+"CWindow": {
+"BT_Normal": {
+"value": 0,
+"branch": "Client",
+"doc": "Background type of a window: normal (the skin background), a plain colour, or none.",
+"uses": 1,
+"example": "leveled/Scripts/options/TTEditor.usl:2982"
+},
+"BT_Color": {
+"value": 1,
+"branch": "Client",
+"doc": "Background type of a window: normal (the skin background), a plain colour, or none.",
+"uses": 1,
+"example": "leveled/Scripts/options/TTEditor.usl:2979"
+},
+"BT_None": {
+"value": 2,
+"branch": "Client",
+"doc": "Background type of a window: normal (the skin background), a plain colour, or none.",
+"uses": 0,
+"example": ""
+},
+"WF_Disabled": {
+"value": 1,
+"branch": "Client",
+"doc": "Window flags (bit mask) of a CWindow: disabled, parent disabled, visible, parent visible, transparent, all windows transparent, desktop, ignores modal windows, always on top, can receive focus, tab stop, frame, message hit test, extra-window focus.",
+"uses": 0,
+"example": ""
+},
+"WF_ParentDisabled": {
+"value": 2,
+"branch": "Client",
+"doc": "Window flags (bit mask) of a CWindow: disabled, parent disabled, visible, parent visible, transparent, all windows transparent, desktop, ignores modal windows, always on top, can receive focus, tab stop, frame, message hit test, extra-window focus.",
+"uses": 0,
+"example": ""
+},
+"WF_Visible": {
+"value": 4,
+"branch": "Client",
+"doc": "Window flags (bit mask) of a CWindow: disabled, parent disabled, visible, parent visible, transparent, all windows transparent, desktop, ignores modal windows, always on top, can receive focus, tab stop, frame, message hit test, extra-window focus.",
+"uses": 0,
+"example": ""
+},
+"WF_ParentVisible": {
+"value": 8,
+"branch": "Client",
+"doc": "Window flags (bit mask) of a CWindow: disabled, parent disabled, visible, parent visible, transparent, all windows transparent, desktop, ignores modal windows, always on top, can receive focus, tab stop, frame, message hit test, extra-window focus.",
+"uses": 0,
+"example": ""
+},
+"WF_Transparent": {
+"value": 16,
+"branch": "Client",
+"doc": "Window flags (bit mask) of a CWindow: disabled, parent disabled, visible, parent visible, transparent, all windows transparent, desktop, ignores modal windows, always on top, can receive focus, tab stop, frame, message hit test, extra-window focus.",
+"uses": 0,
+"example": ""
+},
+"WF_AllWndsTransparent": {
+"value": 32,
+"branch": "Client",
+"doc": "Window flags (bit mask) of a CWindow: disabled, parent disabled, visible, parent visible, transparent, all windows transparent, desktop, ignores modal windows, always on top, can receive focus, tab stop, frame, message hit test, extra-window focus.",
+"uses": 0,
+"example": ""
+},
+"WF_Desktop": {
+"value": 64,
+"branch": "Client",
+"doc": "Window flags (bit mask) of a CWindow: disabled, parent disabled, visible, parent visible, transparent, all windows transparent, desktop, ignores modal windows, always on top, can receive focus, tab stop, frame, message hit test, extra-window focus.",
+"uses": 0,
+"example": ""
+},
+"WF_IgnoreModals": {
+"value": 128,
+"branch": "Client",
+"doc": "Window flags (bit mask) of a CWindow: disabled, parent disabled, visible, parent visible, transparent, all windows transparent, desktop, ignores modal windows, always on top, can receive focus, tab stop, frame, message hit test, extra-window focus.",
+"uses": 0,
+"example": ""
+},
+"WF_AlwaysOnTop": {
+"value": 256,
+"branch": "Client",
+"doc": "Window flags (bit mask) of a CWindow: disabled, parent disabled, visible, parent visible, transparent, all windows transparent, desktop, ignores modal windows, always on top, can receive focus, tab stop, frame, message hit test, extra-window focus.",
+"uses": 0,
+"example": ""
+},
+"WF_CanReceiveFocus": {
+"value": 512,
+"branch": "Client",
+"doc": "Window flags (bit mask) of a CWindow: disabled, parent disabled, visible, parent visible, transparent, all windows transparent, desktop, ignores modal windows, always on top, can receive focus, tab stop, frame, message hit test, extra-window focus.",
+"uses": 0,
+"example": ""
+},
+"WF_TabStop": {
+"value": 1024,
+"branch": "Client",
+"doc": "Window flags (bit mask) of a CWindow: disabled, parent disabled, visible, parent visible, transparent, all windows transparent, desktop, ignores modal windows, always on top, can receive focus, tab stop, frame, message hit test, extra-window focus.",
+"uses": 0,
+"example": ""
+},
+"WF_Frame": {
+"value": 2048,
+"branch": "Client",
+"doc": "Window flags (bit mask) of a CWindow: disabled, parent disabled, visible, parent visible, transparent, all windows transparent, desktop, ignores modal windows, always on top, can receive focus, tab stop, frame, message hit test, extra-window focus.",
+"uses": 0,
+"example": ""
+},
+"WF_MsgHitTest": {
+"value": 4096,
+"branch": "Client",
+"doc": "Window flags (bit mask) of a CWindow: disabled, parent disabled, visible, parent visible, transparent, all windows transparent, desktop, ignores modal windows, always on top, can receive focus, tab stop, frame, message hit test, extra-window focus.",
+"uses": 0,
+"example": ""
+},
+"WF_XWindowFocus": {
+"value": 8192,
+"branch": "Client",
+"doc": "Window flags (bit mask) of a CWindow: disabled, parent disabled, visible, parent visible, transparent, all windows transparent, desktop, ignores modal windows, always on top, can receive focus, tab stop, frame, message hit test, extra-window focus.",
+"uses": 0,
+"example": ""
+}
+},
+"CStaticCtrl": {
+"TA_Left": {
+"value": 0,
+"branch": "Client",
+"doc": "Horizontal text alignment of a CStaticCtrl: left, centre, right.",
+"uses": 0,
+"example": ""
+},
+"TA_Center": {
+"value": 1,
+"branch": "Client",
+"doc": "Horizontal text alignment of a CStaticCtrl: left, centre, right.",
+"uses": 0,
+"example": ""
+},
+"TA_Right": {
+"value": 2,
+"branch": "Client",
+"doc": "Horizontal text alignment of a CStaticCtrl: left, centre, right.",
+"uses": 0,
+"example": ""
+},
+"SP_Normal": {
+"value": 0,
+"branch": "Client",
+"doc": "Display state of a CStaticCtrl: normal or selected.",
+"uses": 0,
+"example": ""
+},
+"SP_Selected": {
+"value": 1,
+"branch": "Client",
+"doc": "Display state of a CStaticCtrl: normal or selected.",
+"uses": 0,
+"example": ""
+},
+"BA_Left": {
+"value": 0,
+"branch": "Client",
+"doc": "Bitmap alignment of a CStaticCtrl: left, centre, right, or tiled.",
+"uses": 0,
+"example": ""
+},
+"BA_Center": {
+"value": 1,
+"branch": "Client",
+"doc": "Bitmap alignment of a CStaticCtrl: left, centre, right, or tiled.",
+"uses": 0,
+"example": ""
+},
+"BA_Right": {
+"value": 2,
+"branch": "Client",
+"doc": "Bitmap alignment of a CStaticCtrl: left, centre, right, or tiled.",
+"uses": 0,
+"example": ""
+},
+"BA_Tile": {
+"value": 3,
+"branch": "Client",
+"doc": "Bitmap alignment of a CStaticCtrl: left, centre, right, or tiled.",
+"uses": 0,
+"example": ""
+}
+},
+"CStaticCtrlEx": {
+"TAH_Left": {
+"value": 0,
+"branch": "Client",
+"doc": "Horizontal text alignment of a CStaticCtrlEx: left, centre, right.",
+"uses": 6,
+"example": "Scripts/Game/UI/QuestWindow.usl:276"
+},
+"TAH_Center": {
+"value": 1,
+"branch": "Client",
+"doc": "Horizontal text alignment of a CStaticCtrlEx: left, centre, right.",
+"uses": 1,
+"example": "Scripts/Game/mgr/UIStateMgr.usl:309"
+},
+"TAH_Right": {
+"value": 2,
+"branch": "Client",
+"doc": "Horizontal text alignment of a CStaticCtrlEx: left, centre, right.",
+"uses": 0,
+"example": ""
+},
+"TAV_Top": {
+"value": 0,
+"branch": "Client",
+"doc": "Vertical text alignment of a CStaticCtrlEx: top, centre, bottom.",
+"uses": 0,
+"example": ""
+},
+"TAV_Center": {
+"value": 1,
+"branch": "Client",
+"doc": "Vertical text alignment of a CStaticCtrlEx: top, centre, bottom.",
+"uses": 6,
+"example": "Scripts/Game/UI/QuestWindow.usl:276"
+},
+"TAV_Bottom": {
+"value": 2,
+"branch": "Client",
+"doc": "Vertical text alignment of a CStaticCtrlEx: top, centre, bottom.",
+"uses": 0,
+"example": ""
+},
+"SP_Normal": {
+"value": 0,
+"branch": "Client",
+"doc": "Display state of a CStaticCtrlEx: normal or selected.",
+"uses": 0,
+"example": ""
+},
+"SP_Selected": {
+"value": 1,
+"branch": "Client",
+"doc": "Display state of a CStaticCtrlEx: normal or selected.",
+"uses": 0,
+"example": ""
+}
+},
+"CScrollBar": {
+"SB_Horizontal": {
+"value": 1,
+"branch": "Client",
+"doc": "Style flags of a scroll bar: horizontal, vertical, without arrow buttons.",
+"uses": 0,
+"example": ""
+},
+"SB_Vertical": {
+"value": 2,
+"branch": "Client",
+"doc": "Style flags of a scroll bar: horizontal, vertical, without arrow buttons.",
+"uses": 0,
+"example": ""
+},
+"SB_NoButtons": {
+"value": 4,
+"branch": "Client",
+"doc": "Style flags of a scroll bar: horizontal, vertical, without arrow buttons.",
+"uses": 0,
+"example": ""
+}
+},
+"CSlider": {
+"SL_Horizontal": {
+"value": 1,
+"branch": "Client",
+"doc": "Style flags of a slider: horizontal, vertical, report the value only when the knob is released.",
+"uses": 0,
+"example": ""
+},
+"SL_Vertical": {
+"value": 2,
+"branch": "Client",
+"doc": "Style flags of a slider: horizontal, vertical, report the value only when the knob is released.",
+"uses": 0,
+"example": ""
+},
+"SL_OnlyReleaseChange": {
+"value": 4,
+"branch": "Client",
+"doc": "Style flags of a slider: horizontal, vertical, report the value only when the knob is released.",
+"uses": 0,
+"example": ""
+}
+},
+"CScrollWindow": {
+"ST_AUTO": {
+"value": 0,
+"branch": "Client",
+"doc": "When a scroll window shows its scroll bars: automatically (when needed), always, never.",
+"uses": 0,
+"example": ""
+},
+"ST_ALWAYS": {
+"value": 1,
+"branch": "Client",
+"doc": "When a scroll window shows its scroll bars: automatically (when needed), always, never.",
+"uses": 0,
+"example": ""
+},
+"ST_NEVER": {
+"value": 2,
+"branch": "Client",
+"doc": "When a scroll window shows its scroll bars: automatically (when needed), always, never.",
+"uses": 0,
+"example": ""
+},
+"ST_NUMTYPES": {
+"value": 3,
+"branch": "Client",
+"doc": "When a scroll window shows its scroll bars: automatically (when needed), always, never.",
+"uses": 0,
+"example": ""
+}
+},
+"CScrollWindow2": {
+"SB_Horz": {
+"value": 0,
+"branch": "Client",
+"doc": "Scroll bar of a CScrollWindow2: horizontal or vertical.",
+"uses": 0,
+"example": ""
+},
+"SB_Vert": {
+"value": 1,
+"branch": "Client",
+"doc": "Scroll bar of a CScrollWindow2: horizontal or vertical.",
+"uses": 0,
+"example": ""
+},
+"ST_AUTO": {
+"value": 0,
+"branch": "Client",
+"doc": "When a CScrollWindow2 shows its scroll bars: automatically (when needed), always, never.",
+"uses": 0,
+"example": ""
+},
+"ST_ALWAYS": {
+"value": 1,
+"branch": "Client",
+"doc": "When a CScrollWindow2 shows its scroll bars: automatically (when needed), always, never.",
+"uses": 0,
+"example": ""
+},
+"ST_NEVER": {
+"value": 2,
+"branch": "Client",
+"doc": "When a CScrollWindow2 shows its scroll bars: automatically (when needed), always, never.",
+"uses": 0,
+"example": ""
+}
+},
+"CFrameWindow": {
+"WS_Caption": {
+"value": 1,
+"branch": "Client",
+"doc": "Style flags (bit mask) of a frame window: caption bar, resizable, close / minimise / maximise buttons, fixed position, border; WS_Default = caption + resize + close + min + max.",
+"uses": 5,
+"example": "Scripts/Game/UI/GameListWindow.usl:340"
+},
+"WS_Resize": {
+"value": 2,
+"branch": "Client",
+"doc": "Style flags (bit mask) of a frame window: caption bar, resizable, close / minimise / maximise buttons, fixed position, border; WS_Default = caption + resize + close + min + max.",
+"uses": 0,
+"example": ""
+},
+"WS_CloseButton": {
+"value": 4,
+"branch": "Client",
+"doc": "Style flags (bit mask) of a frame window: caption bar, resizable, close / minimise / maximise buttons, fixed position, border; WS_Default = caption + resize + close + min + max.",
+"uses": 0,
+"example": ""
+},
+"WS_MinButton": {
+"value": 8,
+"branch": "Client",
+"doc": "Style flags (bit mask) of a frame window: caption bar, resizable, close / minimise / maximise buttons, fixed position, border; WS_Default = caption + resize + close + min + max.",
+"uses": 0,
+"example": ""
+},
+"WS_MaxButton": {
+"value": 16,
+"branch": "Client",
+"doc": "Style flags (bit mask) of a frame window: caption bar, resizable, close / minimise / maximise buttons, fixed position, border; WS_Default = caption + resize + close + min + max.",
+"uses": 0,
+"example": ""
+},
+"WS_FixedPos": {
+"value": 32,
+"branch": "Client",
+"doc": "Style flags (bit mask) of a frame window: caption bar, resizable, close / minimise / maximise buttons, fixed position, border; WS_Default = caption + resize + close + min + max.",
+"uses": 5,
+"example": "Scripts/Game/UI/GameListWindow.usl:340"
+},
+"WS_Border": {
+"value": 64,
+"branch": "Client",
+"doc": "Style flags (bit mask) of a frame window: caption bar, resizable, close / minimise / maximise buttons, fixed position, border; WS_Default = caption + resize + close + min + max.",
+"uses": 0,
+"example": ""
+},
+"WS_Default": {
+"value": 31,
+"branch": "Client",
+"doc": "Style flags (bit mask) of a frame window: caption bar, resizable, close / minimise / maximise buttons, fixed position, border; WS_Default = caption + resize + close + min + max.",
+"uses": 0,
+"example": ""
+}
+},
+"CMessageBox": {
+"SMB_ICONINFO": {
+"value": 2,
+"branch": "Client",
+"doc": "Message box style flags: the icon (info, question, exclamation, warning) and the buttons (OK, OK / Cancel, Yes / No, Retry / Cancel, Retry / Ignore / Cancel).",
+"uses": 0,
+"example": ""
+},
+"SMB_ICONQUESTION": {
+"value": 4,
+"branch": "Client",
+"doc": "Message box style flags: the icon (info, question, exclamation, warning) and the buttons (OK, OK / Cancel, Yes / No, Retry / Cancel, Retry / Ignore / Cancel).",
+"uses": 16,
+"example": "leveled/Scripts/objects/ViewObjInsert.usl:282"
+},
+"SMB_ICONEXCLAMATION": {
+"value": 8,
+"branch": "Client",
+"doc": "Message box style flags: the icon (info, question, exclamation, warning) and the buttons (OK, OK / Cancel, Yes / No, Retry / Cancel, Retry / Ignore / Cancel).",
+"uses": 9,
+"example": "Scripts/Game/UI/MainMenu.usl:421"
+},
+"SMB_ICONWARNING": {
+"value": 16,
+"branch": "Client",
+"doc": "Message box style flags: the icon (info, question, exclamation, warning) and the buttons (OK, OK / Cancel, Yes / No, Retry / Cancel, Retry / Ignore / Cancel).",
+"uses": 0,
+"example": ""
+},
+"SMB_OK": {
+"value": 256,
+"branch": "Client",
+"doc": "Message box style flags: the icon (info, question, exclamation, warning) and the buttons (OK, OK / Cancel, Yes / No, Retry / Cancel, Retry / Ignore / Cancel).",
+"uses": 0,
+"example": ""
+},
+"SMB_OKCANCEL": {
+"value": 512,
+"branch": "Client",
+"doc": "Message box style flags: the icon (info, question, exclamation, warning) and the buttons (OK, OK / Cancel, Yes / No, Retry / Cancel, Retry / Ignore / Cancel).",
+"uses": 0,
+"example": ""
+},
+"SMB_YESNO": {
+"value": 1024,
+"branch": "Client",
+"doc": "Message box style flags: the icon (info, question, exclamation, warning) and the buttons (OK, OK / Cancel, Yes / No, Retry / Cancel, Retry / Ignore / Cancel).",
+"uses": 0,
+"example": ""
+},
+"SMB_RETRYCANCEL": {
+"value": 2048,
+"branch": "Client",
+"doc": "Message box style flags: the icon (info, question, exclamation, warning) and the buttons (OK, OK / Cancel, Yes / No, Retry / Cancel, Retry / Ignore / Cancel).",
+"uses": 0,
+"example": ""
+},
+"SMB_RETRYIGNORECANCEL": {
+"value": 4096,
+"branch": "Client",
+"doc": "Message box style flags: the icon (info, question, exclamation, warning) and the buttons (OK, OK / Cancel, Yes / No, Retry / Cancel, Retry / Ignore / Cancel).",
+"uses": 0,
+"example": ""
+},
+"SID_ERROR": {
+"value": 0,
+"branch": "Client",
+"doc": "Result of a message box: which button was pressed (error, OK, Cancel, Yes, No, Retry, Ignore).",
+"uses": 0,
+"example": ""
+},
+"SID_OK": {
+"value": 1,
+"branch": "Client",
+"doc": "Result of a message box: which button was pressed (error, OK, Cancel, Yes, No, Retry, Ignore).",
+"uses": 0,
+"example": ""
+},
+"SID_CANCEL": {
+"value": 2,
+"branch": "Client",
+"doc": "Result of a message box: which button was pressed (error, OK, Cancel, Yes, No, Retry, Ignore).",
+"uses": 0,
+"example": ""
+},
+"SID_YES": {
+"value": 3,
+"branch": "Client",
+"doc": "Result of a message box: which button was pressed (error, OK, Cancel, Yes, No, Retry, Ignore).",
+"uses": 20,
+"example": "leveled/Scripts/sequencer/TabActors.usl:492"
+},
+"SID_NO": {
+"value": 4,
+"branch": "Client",
+"doc": "Result of a message box: which button was pressed (error, OK, Cancel, Yes, No, Retry, Ignore).",
+"uses": 0,
+"example": ""
+},
+"SID_RETRY": {
+"value": 5,
+"branch": "Client",
+"doc": "Result of a message box: which button was pressed (error, OK, Cancel, Yes, No, Retry, Ignore).",
+"uses": 0,
+"example": ""
+},
+"SID_IGNORE": {
+"value": 6,
+"branch": "Client",
+"doc": "Result of a message box: which button was pressed (error, OK, Cancel, Yes, No, Retry, Ignore).",
+"uses": 0,
+"example": ""
+}
+},
+"CLocalizer": {
+"LE_Invalid": {
+"value": -1,
+"branch": "Client",
+"doc": "Text encoding of a localisation file: invalid, ASCII, UTF-8, UTF-16, UTF-32.",
+"uses": 0,
+"example": ""
+},
+"LE_ASCII": {
+"value": 0,
+"branch": "Client",
+"doc": "Text encoding of a localisation file: invalid, ASCII, UTF-8, UTF-16, UTF-32.",
+"uses": 0,
+"example": ""
+},
+"LE_UTF8": {
+"value": 1,
+"branch": "Client",
+"doc": "Text encoding of a localisation file: invalid, ASCII, UTF-8, UTF-16, UTF-32.",
+"uses": 0,
+"example": ""
+},
+"LE_UNICODE16": {
+"value": 2,
+"branch": "Client",
+"doc": "Text encoding of a localisation file: invalid, ASCII, UTF-8, UTF-16, UTF-32.",
+"uses": 0,
+"example": ""
+},
+"LE_UNICODE32": {
+"value": 3,
+"branch": "Client",
+"doc": "Text encoding of a localisation file: invalid, ASCII, UTF-8, UTF-16, UTF-32.",
+"uses": 0,
+"example": ""
+}
+},
+"CTrackElement": {
+"DT_Move": {
+"value": 0,
+"branch": "Client",
+"doc": "Drag type of a track element (from the names): move or copy.",
+"uses": 0,
+"example": ""
+},
+"DT_Copy": {
+"value": 1,
+"branch": "Client",
+"doc": "Drag type of a track element (from the names): move or copy.",
+"uses": 0,
+"example": ""
+}
+},
+"CVisualization": {
+"FONT_Normal": {
+"value": 0,
+"branch": "Client",
+"doc": "Font of the UI skin (CVisualization): normal, fixed width, small, text box, button, tooltip, group box, title, subtitle, and the help text (SEML) fonts 0-5; FONT_NumFonts = their count.",
+"uses": 0,
+"example": ""
+},
+"FONT_Fixed": {
+"value": 1,
+"branch": "Client",
+"doc": "Font of the UI skin (CVisualization): normal, fixed width, small, text box, button, tooltip, group box, title, subtitle, and the help text (SEML) fonts 0-5; FONT_NumFonts = their count.",
+"uses": 0,
+"example": ""
+},
+"FONT_Small": {
+"value": 2,
+"branch": "Client",
+"doc": "Font of the UI skin (CVisualization): normal, fixed width, small, text box, button, tooltip, group box, title, subtitle, and the help text (SEML) fonts 0-5; FONT_NumFonts = their count.",
+"uses": 0,
+"example": ""
+},
+"FONT_TextBox": {
+"value": 3,
+"branch": "Client",
+"doc": "Font of the UI skin (CVisualization): normal, fixed width, small, text box, button, tooltip, group box, title, subtitle, and the help text (SEML) fonts 0-5; FONT_NumFonts = their count.",
+"uses": 0,
+"example": ""
+},
+"FONT_Button": {
+"value": 4,
+"branch": "Client",
+"doc": "Font of the UI skin (CVisualization): normal, fixed width, small, text box, button, tooltip, group box, title, subtitle, and the help text (SEML) fonts 0-5; FONT_NumFonts = their count.",
+"uses": 0,
+"example": ""
+},
+"FONT_ToolTip": {
+"value": 5,
+"branch": "Client",
+"doc": "Font of the UI skin (CVisualization): normal, fixed width, small, text box, button, tooltip, group box, title, subtitle, and the help text (SEML) fonts 0-5; FONT_NumFonts = their count.",
+"uses": 0,
+"example": ""
+},
+"FONT_Group": {
+"value": 6,
+"branch": "Client",
+"doc": "Font of the UI skin (CVisualization): normal, fixed width, small, text box, button, tooltip, group box, title, subtitle, and the help text (SEML) fonts 0-5; FONT_NumFonts = their count.",
+"uses": 0,
+"example": ""
+},
+"FONT_Title": {
+"value": 7,
+"branch": "Client",
+"doc": "Font of the UI skin (CVisualization): normal, fixed width, small, text box, button, tooltip, group box, title, subtitle, and the help text (SEML) fonts 0-5; FONT_NumFonts = their count.",
+"uses": 0,
+"example": ""
+},
+"FONT_SubTitle": {
+"value": 8,
+"branch": "Client",
+"doc": "Font of the UI skin (CVisualization): normal, fixed width, small, text box, button, tooltip, group box, title, subtitle, and the help text (SEML) fonts 0-5; FONT_NumFonts = their count.",
+"uses": 0,
+"example": ""
+},
+"FONT_Seml0": {
+"value": 9,
+"branch": "Client",
+"doc": "Font of the UI skin (CVisualization): normal, fixed width, small, text box, button, tooltip, group box, title, subtitle, and the help text (SEML) fonts 0-5; FONT_NumFonts = their count.",
+"uses": 0,
+"example": ""
+},
+"FONT_Seml1": {
+"value": 10,
+"branch": "Client",
+"doc": "Font of the UI skin (CVisualization): normal, fixed width, small, text box, button, tooltip, group box, title, subtitle, and the help text (SEML) fonts 0-5; FONT_NumFonts = their count.",
+"uses": 0,
+"example": ""
+},
+"FONT_Seml2": {
+"value": 11,
+"branch": "Client",
+"doc": "Font of the UI skin (CVisualization): normal, fixed width, small, text box, button, tooltip, group box, title, subtitle, and the help text (SEML) fonts 0-5; FONT_NumFonts = their count.",
+"uses": 0,
+"example": ""
+},
+"FONT_Seml3": {
+"value": 12,
+"branch": "Client",
+"doc": "Font of the UI skin (CVisualization): normal, fixed width, small, text box, button, tooltip, group box, title, subtitle, and the help text (SEML) fonts 0-5; FONT_NumFonts = their count.",
+"uses": 0,
+"example": ""
+},
+"FONT_Seml4": {
+"value": 13,
+"branch": "Client",
+"doc": "Font of the UI skin (CVisualization): normal, fixed width, small, text box, button, tooltip, group box, title, subtitle, and the help text (SEML) fonts 0-5; FONT_NumFonts = their count.",
+"uses": 0,
+"example": ""
+},
+"FONT_Seml5": {
+"value": 14,
+"branch": "Client",
+"doc": "Font of the UI skin (CVisualization): normal, fixed width, small, text box, button, tooltip, group box, title, subtitle, and the help text (SEML) fonts 0-5; FONT_NumFonts = their count.",
+"uses": 0,
+"example": ""
+},
+"FONT_NumFonts": {
+"value": 15,
+"branch": "Client",
+"doc": "Font of the UI skin (CVisualization): normal, fixed width, small, text box, button, tooltip, group box, title, subtitle, and the help text (SEML) fonts 0-5; FONT_NumFonts = their count.",
+"uses": 0,
+"example": ""
+},
+"TA_Center": {
+"value": 0,
+"branch": "Client",
+"doc": "Text alignment used by the UI skin drawing functions: centre, left, right.",
+"uses": 0,
+"example": ""
+},
+"TA_Left": {
+"value": 1,
+"branch": "Client",
+"doc": "Text alignment used by the UI skin drawing functions: centre, left, right.",
+"uses": 0,
+"example": ""
+},
+"TA_Right": {
+"value": 2,
+"branch": "Client",
+"doc": "Text alignment used by the UI skin drawing functions: centre, left, right.",
+"uses": 0,
+"example": ""
+},
+"TP_Normal": {
+"value": 0,
+"branch": "Client",
+"doc": "Text state for the UI skin colours (bit flags): normal, disabled, selected, hovered.",
+"uses": 0,
+"example": ""
+},
+"TP_Disabled": {
+"value": 1,
+"branch": "Client",
+"doc": "Text state for the UI skin colours (bit flags): normal, disabled, selected, hovered.",
+"uses": 0,
+"example": ""
+},
+"TP_Selected": {
+"value": 2,
+"branch": "Client",
+"doc": "Text state for the UI skin colours (bit flags): normal, disabled, selected, hovered.",
+"uses": 0,
+"example": ""
+},
+"TP_Hovered": {
+"value": 4,
+"branch": "Client",
+"doc": "Text state for the UI skin colours (bit flags): normal, disabled, selected, hovered.",
+"uses": 0,
+"example": ""
+},
+"FT_None": {
+"value": -1,
+"branch": "Client",
+"doc": "Frame type of the UI skin: the frame drawn around tooltips, text boxes, buttons (up / active / hovered / down), sizable / fixed windows, tab controls, group boxes and the custom frames; FT_NumFrameTypes = their count.",
+"uses": 0,
+"example": ""
+},
+"FT_ToolTip": {
+"value": 0,
+"branch": "Client",
+"doc": "Frame type of the UI skin: the frame drawn around tooltips, text boxes, buttons (up / active / hovered / down), sizable / fixed windows, tab controls, group boxes and the custom frames; FT_NumFrameTypes = their count.",
+"uses": 0,
+"example": ""
+},
+"FT_TextBox": {
+"value": 1,
+"branch": "Client",
+"doc": "Frame type of the UI skin: the frame drawn around tooltips, text boxes, buttons (up / active / hovered / down), sizable / fixed windows, tab controls, group boxes and the custom frames; FT_NumFrameTypes = their count.",
+"uses": 0,
+"example": ""
+},
+"FT_BtnUp": {
+"value": 2,
+"branch": "Client",
+"doc": "Frame type of the UI skin: the frame drawn around tooltips, text boxes, buttons (up / active / hovered / down), sizable / fixed windows, tab controls, group boxes and the custom frames; FT_NumFrameTypes = their count.",
+"uses": 0,
+"example": ""
+},
+"FT_BtnUpActive": {
+"value": 3,
+"branch": "Client",
+"doc": "Frame type of the UI skin: the frame drawn around tooltips, text boxes, buttons (up / active / hovered / down), sizable / fixed windows, tab controls, group boxes and the custom frames; FT_NumFrameTypes = their count.",
+"uses": 0,
+"example": ""
+},
+"FT_BtnUpHovered": {
+"value": 4,
+"branch": "Client",
+"doc": "Frame type of the UI skin: the frame drawn around tooltips, text boxes, buttons (up / active / hovered / down), sizable / fixed windows, tab controls, group boxes and the custom frames; FT_NumFrameTypes = their count.",
+"uses": 0,
+"example": ""
+},
+"FT_BtnDown": {
+"value": 5,
+"branch": "Client",
+"doc": "Frame type of the UI skin: the frame drawn around tooltips, text boxes, buttons (up / active / hovered / down), sizable / fixed windows, tab controls, group boxes and the custom frames; FT_NumFrameTypes = their count.",
+"uses": 0,
+"example": ""
+},
+"FT_WindowSizable": {
+"value": 6,
+"branch": "Client",
+"doc": "Frame type of the UI skin: the frame drawn around tooltips, text boxes, buttons (up / active / hovered / down), sizable / fixed windows, tab controls, group boxes and the custom frames; FT_NumFrameTypes = their count.",
+"uses": 0,
+"example": ""
+},
+"FT_WindowFixed": {
+"value": 7,
+"branch": "Client",
+"doc": "Frame type of the UI skin: the frame drawn around tooltips, text boxes, buttons (up / active / hovered / down), sizable / fixed windows, tab controls, group boxes and the custom frames; FT_NumFrameTypes = their count.",
+"uses": 0,
+"example": ""
+},
+"FT_TabCtrl": {
+"value": 8,
+"branch": "Client",
+"doc": "Frame type of the UI skin: the frame drawn around tooltips, text boxes, buttons (up / active / hovered / down), sizable / fixed windows, tab controls, group boxes and the custom frames; FT_NumFrameTypes = their count.",
+"uses": 0,
+"example": ""
+},
+"FT_TabActive": {
+"value": 9,
+"branch": "Client",
+"doc": "Frame type of the UI skin: the frame drawn around tooltips, text boxes, buttons (up / active / hovered / down), sizable / fixed windows, tab controls, group boxes and the custom frames; FT_NumFrameTypes = their count.",
+"uses": 0,
+"example": ""
+},
+"FT_TabInactive": {
+"value": 10,
+"branch": "Client",
+"doc": "Frame type of the UI skin: the frame drawn around tooltips, text boxes, buttons (up / active / hovered / down), sizable / fixed windows, tab controls, group boxes and the custom frames; FT_NumFrameTypes = their count.",
+"uses": 0,
+"example": ""
+},
+"FT_TabEmpty": {
+"value": 11,
+"branch": "Client",
+"doc": "Frame type of the UI skin: the frame drawn around tooltips, text boxes, buttons (up / active / hovered / down), sizable / fixed windows, tab controls, group boxes and the custom frames; FT_NumFrameTypes = their count.",
+"uses": 0,
+"example": ""
+},
+"FT_GroupBox": {
+"value": 12,
+"branch": "Client",
+"doc": "Frame type of the UI skin: the frame drawn around tooltips, text boxes, buttons (up / active / hovered / down), sizable / fixed windows, tab controls, group boxes and the custom frames; FT_NumFrameTypes = their count.",
+"uses": 0,
+"example": ""
+},
+"FT_Custom1": {
+"value": 13,
+"branch": "Client",
+"doc": "Frame type of the UI skin: the frame drawn around tooltips, text boxes, buttons (up / active / hovered / down), sizable / fixed windows, tab controls, group boxes and the custom frames; FT_NumFrameTypes = their count.",
+"uses": 0,
+"example": ""
+},
+"FT_Custom2": {
+"value": 14,
+"branch": "Client",
+"doc": "Frame type of the UI skin: the frame drawn around tooltips, text boxes, buttons (up / active / hovered / down), sizable / fixed windows, tab controls, group boxes and the custom frames; FT_NumFrameTypes = their count.",
+"uses": 0,
+"example": ""
+},
+"FT_Custom3": {
+"value": 15,
+"branch": "Client",
+"doc": "Frame type of the UI skin: the frame drawn around tooltips, text boxes, buttons (up / active / hovered / down), sizable / fixed windows, tab controls, group boxes and the custom frames; FT_NumFrameTypes = their count.",
+"uses": 0,
+"example": ""
+},
+"FT_Custom3Hovered": {
+"value": 16,
+"branch": "Client",
+"doc": "Frame type of the UI skin: the frame drawn around tooltips, text boxes, buttons (up / active / hovered / down), sizable / fixed windows, tab controls, group boxes and the custom frames; FT_NumFrameTypes = their count.",
+"uses": 0,
+"example": ""
+},
+"FT_Custom3Down": {
+"value": 17,
+"branch": "Client",
+"doc": "Frame type of the UI skin: the frame drawn around tooltips, text boxes, buttons (up / active / hovered / down), sizable / fixed windows, tab controls, group boxes and the custom frames; FT_NumFrameTypes = their count.",
+"uses": 0,
+"example": ""
+},
+"FT_Custom4": {
+"value": 18,
+"branch": "Client",
+"doc": "Frame type of the UI skin: the frame drawn around tooltips, text boxes, buttons (up / active / hovered / down), sizable / fixed windows, tab controls, group boxes and the custom frames; FT_NumFrameTypes = their count.",
+"uses": 0,
+"example": ""
+},
+"FT_Custom5": {
+"value": 19,
+"branch": "Client",
+"doc": "Frame type of the UI skin: the frame drawn around tooltips, text boxes, buttons (up / active / hovered / down), sizable / fixed windows, tab controls, group boxes and the custom frames; FT_NumFrameTypes = their count.",
+"uses": 0,
+"example": ""
+},
+"FT_Custom6": {
+"value": 20,
+"branch": "Client",
+"doc": "Frame type of the UI skin: the frame drawn around tooltips, text boxes, buttons (up / active / hovered / down), sizable / fixed windows, tab controls, group boxes and the custom frames; FT_NumFrameTypes = their count.",
+"uses": 0,
+"example": ""
+},
+"FT_Custom5Hovered": {
+"value": 21,
+"branch": "Client",
+"doc": "Frame type of the UI skin: the frame drawn around tooltips, text boxes, buttons (up / active / hovered / down), sizable / fixed windows, tab controls, group boxes and the custom frames; FT_NumFrameTypes = their count.",
+"uses": 0,
+"example": ""
+},
+"FT_Custom5Down": {
+"value": 22,
+"branch": "Client",
+"doc": "Frame type of the UI skin: the frame drawn around tooltips, text boxes, buttons (up / active / hovered / down), sizable / fixed windows, tab controls, group boxes and the custom frames; FT_NumFrameTypes = their count.",
+"uses": 0,
+"example": ""
+},
+"FT_NumFrameTypes": {
+"value": 23,
+"branch": "Client",
+"doc": "Frame type of the UI skin: the frame drawn around tooltips, text boxes, buttons (up / active / hovered / down), sizable / fixed windows, tab controls, group boxes and the custom frames; FT_NumFrameTypes = their count.",
+"uses": 0,
+"example": ""
+},
+"BG_Normal": {
+"value": 0,
+"branch": "Client",
+"doc": "Background type of the UI skin: normal, button, window, disabled editable field, selection, scroll bar (clicked), tooltip, tab control, hover and the custom backgrounds.",
+"uses": 0,
+"example": ""
+},
+"BG_Button": {
+"value": 1,
+"branch": "Client",
+"doc": "Background type of the UI skin: normal, button, window, disabled editable field, selection, scroll bar (clicked), tooltip, tab control, hover and the custom backgrounds.",
+"uses": 0,
+"example": ""
+},
+"BG_Window": {
+"value": 2,
+"branch": "Client",
+"doc": "Background type of the UI skin: normal, button, window, disabled editable field, selection, scroll bar (clicked), tooltip, tab control, hover and the custom backgrounds.",
+"uses": 0,
+"example": ""
+},
+"BG_DisabledEditable": {
+"value": 3,
+"branch": "Client",
+"doc": "Background type of the UI skin: normal, button, window, disabled editable field, selection, scroll bar (clicked), tooltip, tab control, hover and the custom backgrounds.",
+"uses": 0,
+"example": ""
+},
+"BG_Selection": {
+"value": 4,
+"branch": "Client",
+"doc": "Background type of the UI skin: normal, button, window, disabled editable field, selection, scroll bar (clicked), tooltip, tab control, hover and the custom backgrounds.",
+"uses": 0,
+"example": ""
+},
+"BG_Scrollbar": {
+"value": 5,
+"branch": "Client",
+"doc": "Background type of the UI skin: normal, button, window, disabled editable field, selection, scroll bar (clicked), tooltip, tab control, hover and the custom backgrounds.",
+"uses": 0,
+"example": ""
+},
+"BG_ScrollbarClicked": {
+"value": 6,
+"branch": "Client",
+"doc": "Background type of the UI skin: normal, button, window, disabled editable field, selection, scroll bar (clicked), tooltip, tab control, hover and the custom backgrounds.",
+"uses": 0,
+"example": ""
+},
+"BG_ToolTip": {
+"value": 7,
+"branch": "Client",
+"doc": "Background type of the UI skin: normal, button, window, disabled editable field, selection, scroll bar (clicked), tooltip, tab control, hover and the custom backgrounds.",
+"uses": 0,
+"example": ""
+},
+"BG_TabCtrl": {
+"value": 8,
+"branch": "Client",
+"doc": "Background type of the UI skin: normal, button, window, disabled editable field, selection, scroll bar (clicked), tooltip, tab control, hover and the custom backgrounds.",
+"uses": 0,
+"example": ""
+},
+"BG_Custom1": {
+"value": 9,
+"branch": "Client",
+"doc": "Background type of the UI skin: normal, button, window, disabled editable field, selection, scroll bar (clicked), tooltip, tab control, hover and the custom backgrounds.",
+"uses": 0,
+"example": ""
+},
+"BG_Custom2": {
+"value": 10,
+"branch": "Client",
+"doc": "Background type of the UI skin: normal, button, window, disabled editable field, selection, scroll bar (clicked), tooltip, tab control, hover and the custom backgrounds.",
+"uses": 0,
+"example": ""
+},
+"BG_Custom4": {
+"value": 11,
+"branch": "Client",
+"doc": "Background type of the UI skin: normal, button, window, disabled editable field, selection, scroll bar (clicked), tooltip, tab control, hover and the custom backgrounds.",
+"uses": 0,
+"example": ""
+},
+"BG_Custom5": {
+"value": 12,
+"branch": "Client",
+"doc": "Background type of the UI skin: normal, button, window, disabled editable field, selection, scroll bar (clicked), tooltip, tab control, hover and the custom backgrounds.",
+"uses": 0,
+"example": ""
+},
+"BG_Hover": {
+"value": 13,
+"branch": "Client",
+"doc": "Background type of the UI skin: normal, button, window, disabled editable field, selection, scroll bar (clicked), tooltip, tab control, hover and the custom backgrounds.",
+"uses": 0,
+"example": ""
+},
+"CB_Unchecked": {
+"value": 0,
+"branch": "Client",
+"doc": "Check box state for the UI skin: unchecked, checked, default.",
+"uses": 0,
+"example": ""
+},
+"CB_Checked": {
+"value": 1,
+"branch": "Client",
+"doc": "Check box state for the UI skin: unchecked, checked, default.",
+"uses": 0,
+"example": ""
+},
+"CB_Default": {
+"value": 2,
+"branch": "Client",
+"doc": "Check box state for the UI skin: unchecked, checked, default.",
+"uses": 0,
+"example": ""
+},
+"BT_UpArrow": {
+"value": 0,
+"branch": "Client",
+"doc": "Skin bitmap of a small button: the arrows (up / down / left / right) or the window buttons (close, minimise, maximise, restore). The two groups share the numbers 0-3.",
+"uses": 0,
+"example": ""
+},
+"BT_DownArrow": {
+"value": 1,
+"branch": "Client",
+"doc": "Skin bitmap of a small button: the arrows (up / down / left / right) or the window buttons (close, minimise, maximise, restore). The two groups share the numbers 0-3.",
+"uses": 0,
+"example": ""
+},
+"BT_LeftArrow": {
+"value": 2,
+"branch": "Client",
+"doc": "Skin bitmap of a small button: the arrows (up / down / left / right) or the window buttons (close, minimise, maximise, restore). The two groups share the numbers 0-3.",
+"uses": 0,
+"example": ""
+},
+"BT_RightArrow": {
+"value": 3,
+"branch": "Client",
+"doc": "Skin bitmap of a small button: the arrows (up / down / left / right) or the window buttons (close, minimise, maximise, restore). The two groups share the numbers 0-3.",
+"uses": 0,
+"example": ""
+},
+"BT_Close": {
+"value": 0,
+"branch": "Client",
+"doc": "Skin bitmap of a small button: the arrows (up / down / left / right) or the window buttons (close, minimise, maximise, restore). The two groups share the numbers 0-3.",
+"uses": 0,
+"example": ""
+},
+"BT_Minimize": {
+"value": 1,
+"branch": "Client",
+"doc": "Skin bitmap of a small button: the arrows (up / down / left / right) or the window buttons (close, minimise, maximise, restore). The two groups share the numbers 0-3.",
+"uses": 0,
+"example": ""
+},
+"BT_Maximize": {
+"value": 2,
+"branch": "Client",
+"doc": "Skin bitmap of a small button: the arrows (up / down / left / right) or the window buttons (close, minimise, maximise, restore). The two groups share the numbers 0-3.",
+"uses": 0,
+"example": ""
+},
+"BT_RestoreSize": {
+"value": 3,
+"branch": "Client",
+"doc": "Skin bitmap of a small button: the arrows (up / down / left / right) or the window buttons (close, minimise, maximise, restore). The two groups share the numbers 0-3.",
+"uses": 0,
+"example": ""
+},
+"AL_Horizontal": {
+"value": 0,
+"branch": "Client",
+"doc": "Orientation for the UI skin drawing: horizontal or vertical.",
+"uses": 0,
+"example": ""
+},
+"AL_Vertical": {
+"value": 1,
+"branch": "Client",
+"doc": "Orientation for the UI skin drawing: horizontal or vertical.",
+"uses": 0,
+"example": ""
+},
+"COL_Background": {
+"value": 0,
+"branch": "Client",
+"doc": "Colour index of the UI skin (CVisualization.GetColor): backgrounds, lines, the text colours (normal, disabled, selected, hovered, link, text box, button, tooltip, group), title bars and the frame shades; COL_NumColors = their count.",
+"uses": 0,
+"example": ""
+},
+"COL_Window": {
+"value": 1,
+"branch": "Client",
+"doc": "Colour index of the UI skin (CVisualization.GetColor): backgrounds, lines, the text colours (normal, disabled, selected, hovered, link, text box, button, tooltip, group), title bars and the frame shades; COL_NumColors = their count.",
+"uses": 0,
+"example": ""
+},
+"COL_BackgroundDisabledEditable": {
+"value": 2,
+"branch": "Client",
+"doc": "Colour index of the UI skin (CVisualization.GetColor): backgrounds, lines, the text colours (normal, disabled, selected, hovered, link, text box, button, tooltip, group), title bars and the frame shades; COL_NumColors = their count.",
+"uses": 0,
+"example": ""
+},
+"COL_BackgroundSelection": {
+"value": 3,
+"branch": "Client",
+"doc": "Colour index of the UI skin (CVisualization.GetColor): backgrounds, lines, the text colours (normal, disabled, selected, hovered, link, text box, button, tooltip, group), title bars and the frame shades; COL_NumColors = their count.",
+"uses": 0,
+"example": ""
+},
+"COL_BackgroundHover": {
+"value": 4,
+"branch": "Client",
+"doc": "Colour index of the UI skin (CVisualization.GetColor): backgrounds, lines, the text colours (normal, disabled, selected, hovered, link, text box, button, tooltip, group), title bars and the frame shades; COL_NumColors = their count.",
+"uses": 0,
+"example": ""
+},
+"COL_BackgroundScrollBar": {
+"value": 5,
+"branch": "Client",
+"doc": "Colour index of the UI skin (CVisualization.GetColor): backgrounds, lines, the text colours (normal, disabled, selected, hovered, link, text box, button, tooltip, group), title bars and the frame shades; COL_NumColors = their count.",
+"uses": 0,
+"example": ""
+},
+"COL_BackgroundScrollBarClicked": {
+"value": 6,
+"branch": "Client",
+"doc": "Colour index of the UI skin (CVisualization.GetColor): backgrounds, lines, the text colours (normal, disabled, selected, hovered, link, text box, button, tooltip, group), title bars and the frame shades; COL_NumColors = their count.",
+"uses": 0,
+"example": ""
+},
+"COL_BackgroundToolTip": {
+"value": 7,
+"branch": "Client",
+"doc": "Colour index of the UI skin (CVisualization.GetColor): backgrounds, lines, the text colours (normal, disabled, selected, hovered, link, text box, button, tooltip, group), title bars and the frame shades; COL_NumColors = their count.",
+"uses": 0,
+"example": ""
+},
+"COL_Line": {
+"value": 8,
+"branch": "Client",
+"doc": "Colour index of the UI skin (CVisualization.GetColor): backgrounds, lines, the text colours (normal, disabled, selected, hovered, link, text box, button, tooltip, group), title bars and the frame shades; COL_NumColors = their count.",
+"uses": 0,
+"example": ""
+},
+"COL_Text": {
+"value": 9,
+"branch": "Client",
+"doc": "Colour index of the UI skin (CVisualization.GetColor): backgrounds, lines, the text colours (normal, disabled, selected, hovered, link, text box, button, tooltip, group), title bars and the frame shades; COL_NumColors = their count.",
+"uses": 0,
+"example": ""
+},
+"COL_TextDisabled": {
+"value": 10,
+"branch": "Client",
+"doc": "Colour index of the UI skin (CVisualization.GetColor): backgrounds, lines, the text colours (normal, disabled, selected, hovered, link, text box, button, tooltip, group), title bars and the frame shades; COL_NumColors = their count.",
+"uses": 0,
+"example": ""
+},
+"COL_TextSelected": {
+"value": 11,
+"branch": "Client",
+"doc": "Colour index of the UI skin (CVisualization.GetColor): backgrounds, lines, the text colours (normal, disabled, selected, hovered, link, text box, button, tooltip, group), title bars and the frame shades; COL_NumColors = their count.",
+"uses": 0,
+"example": ""
+},
+"COL_TextHovered": {
+"value": 12,
+"branch": "Client",
+"doc": "Colour index of the UI skin (CVisualization.GetColor): backgrounds, lines, the text colours (normal, disabled, selected, hovered, link, text box, button, tooltip, group), title bars and the frame shades; COL_NumColors = their count.",
+"uses": 0,
+"example": ""
+},
+"COL_TextLink": {
+"value": 13,
+"branch": "Client",
+"doc": "Colour index of the UI skin (CVisualization.GetColor): backgrounds, lines, the text colours (normal, disabled, selected, hovered, link, text box, button, tooltip, group), title bars and the frame shades; COL_NumColors = their count.",
+"uses": 0,
+"example": ""
+},
+"COL_TextBoxText": {
+"value": 14,
+"branch": "Client",
+"doc": "Colour index of the UI skin (CVisualization.GetColor): backgrounds, lines, the text colours (normal, disabled, selected, hovered, link, text box, button, tooltip, group), title bars and the frame shades; COL_NumColors = their count.",
+"uses": 0,
+"example": ""
+},
+"COL_ButtonText": {
+"value": 15,
+"branch": "Client",
+"doc": "Colour index of the UI skin (CVisualization.GetColor): backgrounds, lines, the text colours (normal, disabled, selected, hovered, link, text box, button, tooltip, group), title bars and the frame shades; COL_NumColors = their count.",
+"uses": 0,
+"example": ""
+},
+"COL_ToolTipText": {
+"value": 16,
+"branch": "Client",
+"doc": "Colour index of the UI skin (CVisualization.GetColor): backgrounds, lines, the text colours (normal, disabled, selected, hovered, link, text box, button, tooltip, group), title bars and the frame shades; COL_NumColors = their count.",
+"uses": 0,
+"example": ""
+},
+"COL_GroupText": {
+"value": 17,
+"branch": "Client",
+"doc": "Colour index of the UI skin (CVisualization.GetColor): backgrounds, lines, the text colours (normal, disabled, selected, hovered, link, text box, button, tooltip, group), title bars and the frame shades; COL_NumColors = their count.",
+"uses": 0,
+"example": ""
+},
+"COL_TitleBar": {
+"value": 18,
+"branch": "Client",
+"doc": "Colour index of the UI skin (CVisualization.GetColor): backgrounds, lines, the text colours (normal, disabled, selected, hovered, link, text box, button, tooltip, group), title bars and the frame shades; COL_NumColors = their count.",
+"uses": 0,
+"example": ""
+},
+"COL_TitleBarRight": {
+"value": 19,
+"branch": "Client",
+"doc": "Colour index of the UI skin (CVisualization.GetColor): backgrounds, lines, the text colours (normal, disabled, selected, hovered, link, text box, button, tooltip, group), title bars and the frame shades; COL_NumColors = their count.",
+"uses": 0,
+"example": ""
+},
+"COL_TitleBarInactive": {
+"value": 20,
+"branch": "Client",
+"doc": "Colour index of the UI skin (CVisualization.GetColor): backgrounds, lines, the text colours (normal, disabled, selected, hovered, link, text box, button, tooltip, group), title bars and the frame shades; COL_NumColors = their count.",
+"uses": 0,
+"example": ""
+},
+"COL_TitleBarInactiveRight": {
+"value": 21,
+"branch": "Client",
+"doc": "Colour index of the UI skin (CVisualization.GetColor): backgrounds, lines, the text colours (normal, disabled, selected, hovered, link, text box, button, tooltip, group), title bars and the frame shades; COL_NumColors = their count.",
+"uses": 0,
+"example": ""
+},
+"COL_TitleBarText": {
+"value": 22,
+"branch": "Client",
+"doc": "Colour index of the UI skin (CVisualization.GetColor): backgrounds, lines, the text colours (normal, disabled, selected, hovered, link, text box, button, tooltip, group), title bars and the frame shades; COL_NumColors = their count.",
+"uses": 0,
+"example": ""
+},
+"COL_TitleBarTextInactive": {
+"value": 23,
+"branch": "Client",
+"doc": "Colour index of the UI skin (CVisualization.GetColor): backgrounds, lines, the text colours (normal, disabled, selected, hovered, link, text box, button, tooltip, group), title bars and the frame shades; COL_NumColors = their count.",
+"uses": 0,
+"example": ""
+},
+"COL_SubTitleText": {
+"value": 24,
+"branch": "Client",
+"doc": "Colour index of the UI skin (CVisualization.GetColor): backgrounds, lines, the text colours (normal, disabled, selected, hovered, link, text box, button, tooltip, group), title bars and the frame shades; COL_NumColors = their count.",
+"uses": 0,
+"example": ""
+},
+"COL_FrameLight": {
+"value": 25,
+"branch": "Client",
+"doc": "Colour index of the UI skin (CVisualization.GetColor): backgrounds, lines, the text colours (normal, disabled, selected, hovered, link, text box, button, tooltip, group), title bars and the frame shades; COL_NumColors = their count.",
+"uses": 0,
+"example": ""
+},
+"COL_FrameMedium": {
+"value": 26,
+"branch": "Client",
+"doc": "Colour index of the UI skin (CVisualization.GetColor): backgrounds, lines, the text colours (normal, disabled, selected, hovered, link, text box, button, tooltip, group), title bars and the frame shades; COL_NumColors = their count.",
+"uses": 0,
+"example": ""
+},
+"COL_FrameShadow": {
+"value": 27,
+"branch": "Client",
+"doc": "Colour index of the UI skin (CVisualization.GetColor): backgrounds, lines, the text colours (normal, disabled, selected, hovered, link, text box, button, tooltip, group), title bars and the frame shades; COL_NumColors = their count.",
+"uses": 0,
+"example": ""
+},
+"COL_FrameDark": {
+"value": 28,
+"branch": "Client",
+"doc": "Colour index of the UI skin (CVisualization.GetColor): backgrounds, lines, the text colours (normal, disabled, selected, hovered, link, text box, button, tooltip, group), title bars and the frame shades; COL_NumColors = their count.",
+"uses": 0,
+"example": ""
+},
+"COL_NumColors": {
+"value": 29,
+"branch": "Client",
+"doc": "Colour index of the UI skin (CVisualization.GetColor): backgrounds, lines, the text colours (normal, disabled, selected, hovered, link, text box, button, tooltip, group), title bars and the frame shades; COL_NumColors = their count.",
+"uses": 0,
+"example": ""
+}
+},
+"CEdit2": {
+"TA_Left": {
+"value": 0,
+"branch": "Client",
+"doc": "Text alignment of a CEdit2 edit box: left, centre, right.",
+"uses": 0,
+"example": ""
+},
+"TA_Center": {
+"value": 1,
+"branch": "Client",
+"doc": "Text alignment of a CEdit2 edit box: left, centre, right.",
+"uses": 0,
+"example": ""
+},
+"TA_Right": {
+"value": 2,
+"branch": "Client",
+"doc": "Text alignment of a CEdit2 edit box: left, centre, right.",
+"uses": 0,
+"example": ""
+}
+},
+"CObjBase.TSCEvent": {
+"EID_HitReactionOVLAnim_F": {
+"value": 0,
+"branch": "Client, Server",
+"doc": "Id of an SC event (server-to-client object event): hit reaction overlay animations from the 8 directions (front, front-left, left, \u2026), building hit, generic (scripts' InvokeGenericSCEvent), invalid.",
+"uses": 2,
+"example": "Scripts/Server/classes/FightingObj/FightingObj.usl:6317"
+},
+"EID_HitReactionOVLAnim_FL": {
+"value": 1,
+"branch": "Client, Server",
+"doc": "Id of an SC event (server-to-client object event): hit reaction overlay animations from the 8 directions (front, front-left, left, \u2026), building hit, generic (scripts' InvokeGenericSCEvent), invalid.",
+"uses": 2,
+"example": "Scripts/Server/classes/FightingObj/FightingObj.usl:6323"
+},
+"EID_HitReactionOVLAnim_L": {
+"value": 2,
+"branch": "Client, Server",
+"doc": "Id of an SC event (server-to-client object event): hit reaction overlay animations from the 8 directions (front, front-left, left, \u2026), building hit, generic (scripts' InvokeGenericSCEvent), invalid.",
+"uses": 2,
+"example": "Scripts/Server/classes/FightingObj/FightingObj.usl:6319"
+},
+"EID_HitReactionOVLAnim_BL": {
+"value": 3,
+"branch": "Client, Server",
+"doc": "Id of an SC event (server-to-client object event): hit reaction overlay animations from the 8 directions (front, front-left, left, \u2026), building hit, generic (scripts' InvokeGenericSCEvent), invalid.",
+"uses": 2,
+"example": "Scripts/Server/classes/FightingObj/FightingObj.usl:6321"
+},
+"EID_HitReactionOVLAnim_B": {
+"value": 4,
+"branch": "Client, Server",
+"doc": "Id of an SC event (server-to-client object event): hit reaction overlay animations from the 8 directions (front, front-left, left, \u2026), building hit, generic (scripts' InvokeGenericSCEvent), invalid.",
+"uses": 2,
+"example": "Scripts/Server/classes/FightingObj/FightingObj.usl:6318"
+},
+"EID_HitReactionOVLAnim_BR": {
+"value": 5,
+"branch": "Client, Server",
+"doc": "Id of an SC event (server-to-client object event): hit reaction overlay animations from the 8 directions (front, front-left, left, \u2026), building hit, generic (scripts' InvokeGenericSCEvent), invalid.",
+"uses": 2,
+"example": "Scripts/Server/classes/FightingObj/FightingObj.usl:6322"
+},
+"EID_HitReactionOVLAnim_R": {
+"value": 6,
+"branch": "Client, Server",
+"doc": "Id of an SC event (server-to-client object event): hit reaction overlay animations from the 8 directions (front, front-left, left, \u2026), building hit, generic (scripts' InvokeGenericSCEvent), invalid.",
+"uses": 2,
+"example": "Scripts/Server/classes/FightingObj/FightingObj.usl:6320"
+},
+"EID_HitReactionOVLAnim_FR": {
+"value": 7,
+"branch": "Client, Server",
+"doc": "Id of an SC event (server-to-client object event): hit reaction overlay animations from the 8 directions (front, front-left, left, \u2026), building hit, generic (scripts' InvokeGenericSCEvent), invalid.",
+"uses": 2,
+"example": "Scripts/Server/classes/FightingObj/FightingObj.usl:6324"
+},
+"EID_BuildingHit_01": {
+"value": 8,
+"branch": "Client, Server",
+"doc": "Id of an SC event (server-to-client object event): hit reaction overlay animations from the 8 directions (front, front-left, left, \u2026), building hit, generic (scripts' InvokeGenericSCEvent), invalid.",
+"uses": 2,
+"example": "Scripts/Server/classes/misc/Product.usl:574"
+},
+"EID_Generic": {
+"value": 9,
+"branch": "Client, Server",
+"doc": "Id of an SC event (server-to-client object event): hit reaction overlay animations from the 8 directions (front, front-left, left, \u2026), building hit, generic (scripts' InvokeGenericSCEvent), invalid.",
+"uses": 0,
+"example": ""
+},
+"EID_Invalid": {
+"value": -1,
+"branch": "Client, Server",
+"doc": "Id of an SC event (server-to-client object event): hit reaction overlay animations from the 8 directions (front, front-left, left, \u2026), building hit, generic (scripts' InvokeGenericSCEvent), invalid.",
+"uses": 1,
+"example": "Scripts/Server/classes/FightingObj/FightingObj.usl:6314"
+}
+},
+"CSubRegion": {
+"RT_Rect": {
+"value": 1,
+"branch": "Client, Server",
+"doc": "Region type and flags of a sub-region (trigger regions): rectangle, oval, box, ellipsoid, cone (RT_TypeMask selects the shape); edit mode, selected, enabled; RT_ClientOnlyFlags = flags that stay on the client.",
+"uses": 5,
+"example": "leveled/Scripts/trigger/ViewRegionCreate.usl:56"
+},
+"RT_Oval": {
+"value": 2,
+"branch": "Client, Server",
+"doc": "Region type and flags of a sub-region (trigger regions): rectangle, oval, box, ellipsoid, cone (RT_TypeMask selects the shape); edit mode, selected, enabled; RT_ClientOnlyFlags = flags that stay on the client.",
+"uses": 17,
+"example": "leveled/Scripts/trigger/ViewRegionCreate.usl:58"
+},
+"RT_Box": {
+"value": 3,
+"branch": "Client, Server",
+"doc": "Region type and flags of a sub-region (trigger regions): rectangle, oval, box, ellipsoid, cone (RT_TypeMask selects the shape); edit mode, selected, enabled; RT_ClientOnlyFlags = flags that stay on the client.",
+"uses": 2,
+"example": "leveled/Scripts/trigger/ViewRegionCreate.usl:94"
+},
+"RT_Ellipsoid": {
+"value": 4,
+"branch": "Client, Server",
+"doc": "Region type and flags of a sub-region (trigger regions): rectangle, oval, box, ellipsoid, cone (RT_TypeMask selects the shape); edit mode, selected, enabled; RT_ClientOnlyFlags = flags that stay on the client.",
+"uses": 2,
+"example": "leveled/Scripts/trigger/ViewRegionCreate.usl:96"
+},
+"RT_Cone": {
+"value": 5,
+"branch": "Client, Server",
+"doc": "Region type and flags of a sub-region (trigger regions): rectangle, oval, box, ellipsoid, cone (RT_TypeMask selects the shape); edit mode, selected, enabled; RT_ClientOnlyFlags = flags that stay on the client.",
+"uses": 0,
+"example": ""
+},
+"RT_TypeMask": {
+"value": 7,
+"branch": "Client, Server",
+"doc": "Region type and flags of a sub-region (trigger regions): rectangle, oval, box, ellipsoid, cone (RT_TypeMask selects the shape); edit mode, selected, enabled; RT_ClientOnlyFlags = flags that stay on the client.",
+"uses": 0,
+"example": ""
+},
+"RT_EditMode": {
+"value": 536870912,
+"branch": "Client, Server",
+"doc": "Region type and flags of a sub-region (trigger regions): rectangle, oval, box, ellipsoid, cone (RT_TypeMask selects the shape); edit mode, selected, enabled; RT_ClientOnlyFlags = flags that stay on the client.",
+"uses": 0,
+"example": ""
+},
+"RT_Selected": {
+"value": 1073741824,
+"branch": "Client, Server",
+"doc": "Region type and flags of a sub-region (trigger regions): rectangle, oval, box, ellipsoid, cone (RT_TypeMask selects the shape); edit mode, selected, enabled; RT_ClientOnlyFlags = flags that stay on the client.",
+"uses": 0,
+"example": ""
+},
+"RT_Enable": {
+"value": -2147483648,
+"branch": "Client, Server",
+"doc": "Region type and flags of a sub-region (trigger regions): rectangle, oval, box, ellipsoid, cone (RT_TypeMask selects the shape); edit mode, selected, enabled; RT_ClientOnlyFlags = flags that stay on the client.",
+"uses": 0,
+"example": ""
+},
+"RT_ClientOnlyFlags": {
+"value": 1610612736,
+"branch": "Client, Server",
+"doc": "Region type and flags of a sub-region (trigger regions): rectangle, oval, box, ellipsoid, cone (RT_TypeMask selects the shape); edit mode, selected, enabled; RT_ClientOnlyFlags = flags that stay on the client.",
+"uses": 0,
+"example": ""
+}
+},
+"CGameBase": {
+"GPT_Load": {
+"value": 0,
+"branch": "Client, Server",
+"doc": "Game progress type (loading screen progress): loading, saving, starting the server, loading the map, loading the graphics set.",
+"uses": 4,
+"example": "leveled/Scripts/LevelEditor.usl:246"
+},
+"GPT_Save": {
+"value": 1,
+"branch": "Client, Server",
+"doc": "Game progress type (loading screen progress): loading, saving, starting the server, loading the map, loading the graphics set.",
+"uses": 4,
+"example": "leveled/Scripts/LevelEditor.usl:248"
+},
+"GPT_StartServer": {
+"value": 2,
+"branch": "Client, Server",
+"doc": "Game progress type (loading screen progress): loading, saving, starting the server, loading the map, loading the graphics set.",
+"uses": 4,
+"example": "leveled/Scripts/LevelEditor.usl:254"
+},
+"GPT_LoadMap": {
+"value": 3,
+"branch": "Client, Server",
+"doc": "Game progress type (loading screen progress): loading, saving, starting the server, loading the map, loading the graphics set.",
+"uses": 4,
+"example": "leveled/Scripts/LevelEditor.usl:256"
+},
+"GPT_LoadGfxSet": {
+"value": 4,
+"branch": "Client, Server",
+"doc": "Game progress type (loading screen progress): loading, saving, starting the server, loading the map, loading the graphics set.",
+"uses": 2,
+"example": "leveled/Scripts/LevelEditor.usl:258"
+}
+},
+"CTriggerDesc": {
+"TF_TrailingEdge": {
+"value": 1,
+"branch": "Client, Server",
+"doc": "Flags (bit mask) of a trigger description: which edges fire it (trailing / rising / both), fire once, initially enabled, completely disabled, random action, node disabled, multi-difficulty, has a description.",
+"uses": 4,
+"example": "leveled/Scripts/trigger/ViewTriggerCreate.usl:876"
+},
+"TF_RisingEdge": {
+"value": 2,
+"branch": "Client, Server",
+"doc": "Flags (bit mask) of a trigger description: which edges fire it (trailing / rising / both), fire once, initially enabled, completely disabled, random action, node disabled, multi-difficulty, has a description.",
+"uses": 16,
+"example": "leveled/Scripts/trigger/ViewTriggerCreate.usl:883"
+},
+"TF_AllEdges": {
+"value": 3,
+"branch": "Client, Server",
+"doc": "Flags (bit mask) of a trigger description: which edges fire it (trailing / rising / both), fire once, initially enabled, completely disabled, random action, node disabled, multi-difficulty, has a description.",
+"uses": 0,
+"example": ""
+},
+"TF_FireOnce": {
+"value": 4,
+"branch": "Client, Server",
+"doc": "Flags (bit mask) of a trigger description: which edges fire it (trailing / rising / both), fire once, initially enabled, completely disabled, random action, node disabled, multi-difficulty, has a description.",
+"uses": 11,
+"example": "leveled/Scripts/trigger/ViewTriggerCreate.usl:895"
+},
+"TF_InitialyEnabled": {
+"value": 8,
+"branch": "Client, Server",
+"doc": "Flags (bit mask) of a trigger description: which edges fire it (trailing / rising / both), fire once, initially enabled, completely disabled, random action, node disabled, multi-difficulty, has a description.",
+"uses": 16,
+"example": "leveled/Scripts/trigger/ViewTriggerCreate.usl:889"
+},
+"TF_CompleteDisabled": {
+"value": 16,
+"branch": "Client, Server",
+"doc": "Flags (bit mask) of a trigger description: which edges fire it (trailing / rising / both), fire once, initially enabled, completely disabled, random action, node disabled, multi-difficulty, has a description.",
+"uses": 0,
+"example": ""
+},
+"TF_RandomAction": {
+"value": 32,
+"branch": "Client, Server",
+"doc": "Flags (bit mask) of a trigger description: which edges fire it (trailing / rising / both), fire once, initially enabled, completely disabled, random action, node disabled, multi-difficulty, has a description.",
+"uses": 1,
+"example": "leveled/Scripts/trigger/ViewTriggerCreate.usl:900"
+},
+"TF_NodeDisabled": {
+"value": 64,
+"branch": "Client, Server",
+"doc": "Flags (bit mask) of a trigger description: which edges fire it (trailing / rising / both), fire once, initially enabled, completely disabled, random action, node disabled, multi-difficulty, has a description.",
+"uses": 0,
+"example": ""
+},
+"TF_MultiDifficulty": {
+"value": 128,
+"branch": "Client, Server",
+"doc": "Flags (bit mask) of a trigger description: which edges fire it (trailing / rising / both), fire once, initially enabled, completely disabled, random action, node disabled, multi-difficulty, has a description.",
+"uses": 1,
+"example": "leveled/Scripts/trigger/ViewTriggerCreate.usl:905"
+},
+"TF_HasDescription": {
+"value": -2147483648,
+"branch": "Client, Server",
+"doc": "Flags (bit mask) of a trigger description: which edges fire it (trailing / rising / both), fire once, initially enabled, completely disabled, random action, node disabled, multi-difficulty, has a description.",
+"uses": 0,
+"example": ""
+}
+},
+"CTriggerDescMgr": {
+"CDT_Free": {
+"value": -1,
+"branch": "Client, Server",
+"doc": "Kind of an entry in the trigger description manager (from the names): free, trigger, node, condition, action.",
+"uses": 0,
+"example": ""
+},
+"CDT_Trigger": {
+"value": 0,
+"branch": "Client, Server",
+"doc": "Kind of an entry in the trigger description manager (from the names): free, trigger, node, condition, action.",
+"uses": 1,
+"example": "leveled/Scripts/trigger/ViewTriggerCreate.usl:28"
+},
+"CDT_Node": {
+"value": 1,
+"branch": "Client, Server",
+"doc": "Kind of an entry in the trigger description manager (from the names): free, trigger, node, condition, action.",
+"uses": 1,
+"example": "leveled/Scripts/trigger/ViewTriggerCreate.usl:30"
+},
+"CDT_Condition": {
+"value": 2,
+"branch": "Client, Server",
+"doc": "Kind of an entry in the trigger description manager (from the names): free, trigger, node, condition, action.",
+"uses": 2,
+"example": "leveled/Scripts/trigger/ViewTriggerCreate.usl:2480"
+},
+"CDT_Action": {
+"value": 3,
+"branch": "Client, Server",
+"doc": "Kind of an entry in the trigger description manager (from the names): free, trigger, node, condition, action.",
+"uses": 2,
+"example": "leveled/Scripts/trigger/ViewTriggerCreate.usl:2542"
+}
+},
+"CNewsTickerData": {
+"NTT_Chat": {
+"value": 0,
+"branch": "Client, Server",
+"doc": "News ticker message type (CFeedback / news ticker): chat, attack, economy, diplomacy, story, info, system, dialog scene, quest new / accomplished / unaccomplishable, gameplay.",
+"uses": 7,
+"example": "Scripts/Game/UI/NewsTicker.usl:80"
+},
+"NTT_Attack": {
+"value": 1,
+"branch": "Client, Server",
+"doc": "News ticker message type (CFeedback / news ticker): chat, attack, economy, diplomacy, story, info, system, dialog scene, quest new / accomplished / unaccomplishable, gameplay.",
+"uses": 2,
+"example": "Scripts/Server/misc/ServerMisc.usl:346"
+},
+"NTT_Economy": {
+"value": 2,
+"branch": "Client, Server",
+"doc": "News ticker message type (CFeedback / news ticker): chat, attack, economy, diplomacy, story, info, system, dialog scene, quest new / accomplished / unaccomplishable, gameplay.",
+"uses": 2,
+"example": "Scripts/Server/misc/ServerMisc.usl:348"
+},
+"NTT_Diplomacy": {
+"value": 3,
+"branch": "Client, Server",
+"doc": "News ticker message type (CFeedback / news ticker): chat, attack, economy, diplomacy, story, info, system, dialog scene, quest new / accomplished / unaccomplishable, gameplay.",
+"uses": 1,
+"example": "Scripts/Server/misc/ServerMisc.usl:350"
+},
+"NTT_Story": {
+"value": 4,
+"branch": "Client, Server",
+"doc": "News ticker message type (CFeedback / news ticker): chat, attack, economy, diplomacy, story, info, system, dialog scene, quest new / accomplished / unaccomplishable, gameplay.",
+"uses": 1,
+"example": "Scripts/Server/misc/ServerMisc.usl:352"
+},
+"NTT_Info": {
+"value": 5,
+"branch": "Client, Server",
+"doc": "News ticker message type (CFeedback / news ticker): chat, attack, economy, diplomacy, story, info, system, dialog scene, quest new / accomplished / unaccomplishable, gameplay.",
+"uses": 2,
+"example": "Scripts/Server/misc/ServerMisc.usl:354"
+},
+"NTT_System": {
+"value": 6,
+"branch": "Client, Server",
+"doc": "News ticker message type (CFeedback / news ticker): chat, attack, economy, diplomacy, story, info, system, dialog scene, quest new / accomplished / unaccomplishable, gameplay.",
+"uses": 6,
+"example": "Scripts/Server/misc/ServerMisc.usl:344"
+},
+"NTT_DialogScene": {
+"value": 7,
+"branch": "Client, Server",
+"doc": "News ticker message type (CFeedback / news ticker): chat, attack, economy, diplomacy, story, info, system, dialog scene, quest new / accomplished / unaccomplishable, gameplay.",
+"uses": 1,
+"example": "Scripts/Game/UI/NewsTicker.usl:114"
+},
+"NTT_Quest_New": {
+"value": 8,
+"branch": "Client, Server",
+"doc": "News ticker message type (CFeedback / news ticker): chat, attack, economy, diplomacy, story, info, system, dialog scene, quest new / accomplished / unaccomplishable, gameplay.",
+"uses": 1,
+"example": "Scripts/Game/UI/QuestWindow.usl:445"
+},
+"NTT_Quest_Accomplished": {
+"value": 9,
+"branch": "Client, Server",
+"doc": "News ticker message type (CFeedback / news ticker): chat, attack, economy, diplomacy, story, info, system, dialog scene, quest new / accomplished / unaccomplishable, gameplay.",
+"uses": 1,
+"example": "Scripts/Game/UI/QuestWindow.usl:453"
+},
+"NTT_Quest_Unaccomplishable": {
+"value": 10,
+"branch": "Client, Server",
+"doc": "News ticker message type (CFeedback / news ticker): chat, attack, economy, diplomacy, story, info, system, dialog scene, quest new / accomplished / unaccomplishable, gameplay.",
+"uses": 1,
+"example": "Scripts/Game/UI/QuestWindow.usl:461"
+},
+"NTT_Gameplay": {
+"value": 11,
+"branch": "Client, Server",
+"doc": "News ticker message type (CFeedback / news ticker): chat, attack, economy, diplomacy, story, info, system, dialog scene, quest new / accomplished / unaccomplishable, gameplay.",
+"uses": 1,
+"example": "Scripts/Server/misc/ServerMisc.usl:356"
+}
+},
+"CStatisticSample": {
+"Invalid": {
+"value": -1,
+"branch": "Client, Server",
+"doc": "Statistic sample index (end-of-game statistics): resources collected / paid (food, wood, stone, skulls), unit and building counts by kind, tribute, epoch, kills, razed buildings, quest points, out of game. Begin / End mark the range.",
+"uses": 0,
+"example": ""
+},
+"Begin": {
+"value": 0,
+"branch": "Client, Server",
+"doc": "Statistic sample index (end-of-game statistics): resources collected / paid (food, wood, stone, skulls), unit and building counts by kind, tribute, epoch, kills, razed buildings, quest points, out of game. Begin / End mark the range.",
+"uses": 0,
+"example": ""
+},
+"Collected_Food": {
+"value": 0,
+"branch": "Client, Server",
+"doc": "Statistic sample index (end-of-game statistics): resources collected / paid (food, wood, stone, skulls), unit and building counts by kind, tribute, epoch, kills, razed buildings, quest points, out of game. Begin / End mark the range.",
+"uses": 2,
+"example": "Scripts/Server/classes/FightingObj/TransportObj/Ship.usl:122"
+},
+"Collected_Wood": {
+"value": 1,
+"branch": "Client, Server",
+"doc": "Statistic sample index (end-of-game statistics): resources collected / paid (food, wood, stone, skulls), unit and building counts by kind, tribute, epoch, kills, razed buildings, quest points, out of game. Begin / End mark the range.",
+"uses": 2,
+"example": "Scripts/Server/classes/FightingObj/TransportObj/TransportObj.usl:384"
+},
+"Collected_Stone": {
+"value": 2,
+"branch": "Client, Server",
+"doc": "Statistic sample index (end-of-game statistics): resources collected / paid (food, wood, stone, skulls), unit and building counts by kind, tribute, epoch, kills, razed buildings, quest points, out of game. Begin / End mark the range.",
+"uses": 2,
+"example": "Scripts/Server/classes/FightingObj/TransportObj/TransportObj.usl:402"
+},
+"Collected_Skulls": {
+"value": 3,
+"branch": "Client, Server",
+"doc": "Statistic sample index (end-of-game statistics): resources collected / paid (food, wood, stone, skulls), unit and building counts by kind, tribute, epoch, kills, razed buildings, quest points, out of game. Begin / End mark the range.",
+"uses": 1,
+"example": "Scripts/Server/classes/FightingObj/FightingObj.usl:5697"
+},
+"Payed_Food": {
+"value": 4,
+"branch": "Client, Server",
+"doc": "Statistic sample index (end-of-game statistics): resources collected / paid (food, wood, stone, skulls), unit and building counts by kind, tribute, epoch, kills, razed buildings, quest points, out of game. Begin / End mark the range.",
+"uses": 0,
+"example": ""
+},
+"Payed_Wood": {
+"value": 5,
+"branch": "Client, Server",
+"doc": "Statistic sample index (end-of-game statistics): resources collected / paid (food, wood, stone, skulls), unit and building counts by kind, tribute, epoch, kills, razed buildings, quest points, out of game. Begin / End mark the range.",
+"uses": 0,
+"example": ""
+},
+"Payed_Stone": {
+"value": 6,
+"branch": "Client, Server",
+"doc": "Statistic sample index (end-of-game statistics): resources collected / paid (food, wood, stone, skulls), unit and building counts by kind, tribute, epoch, kills, razed buildings, quest points, out of game. Begin / End mark the range.",
+"uses": 0,
+"example": ""
+},
+"Payed_Skulls": {
+"value": 7,
+"branch": "Client, Server",
+"doc": "Statistic sample index (end-of-game statistics): resources collected / paid (food, wood, stone, skulls), unit and building counts by kind, tribute, epoch, kills, razed buildings, quest points, out of game. Begin / End mark the range.",
+"uses": 0,
+"example": ""
+},
+"Worker": {
+"value": 8,
+"branch": "Client, Server",
+"doc": "Statistic sample index (end-of-game statistics): resources collected / paid (food, wood, stone, skulls), unit and building counts by kind, tribute, epoch, kills, razed buildings, quest points, out of game. Begin / End mark the range.",
+"uses": 0,
+"example": ""
+},
+"Infantry": {
+"value": 9,
+"branch": "Client, Server",
+"doc": "Statistic sample index (end-of-game statistics): resources collected / paid (food, wood, stone, skulls), unit and building counts by kind, tribute, epoch, kills, razed buildings, quest points, out of game. Begin / End mark the range.",
+"uses": 0,
+"example": ""
+},
+"Animals": {
+"value": 10,
+"branch": "Client, Server",
+"doc": "Statistic sample index (end-of-game statistics): resources collected / paid (food, wood, stone, skulls), unit and building counts by kind, tribute, epoch, kills, razed buildings, quest points, out of game. Begin / End mark the range.",
+"uses": 0,
+"example": ""
+},
+"Vehicles": {
+"value": 11,
+"branch": "Client, Server",
+"doc": "Statistic sample index (end-of-game statistics): resources collected / paid (food, wood, stone, skulls), unit and building counts by kind, tribute, epoch, kills, razed buildings, quest points, out of game. Begin / End mark the range.",
+"uses": 0,
+"example": ""
+},
+"Ships": {
+"value": 12,
+"branch": "Client, Server",
+"doc": "Statistic sample index (end-of-game statistics): resources collected / paid (food, wood, stone, skulls), unit and building counts by kind, tribute, epoch, kills, razed buildings, quest points, out of game. Begin / End mark the range.",
+"uses": 0,
+"example": ""
+},
+"EcoBuildings": {
+"value": 13,
+"branch": "Client, Server",
+"doc": "Statistic sample index (end-of-game statistics): resources collected / paid (food, wood, stone, skulls), unit and building counts by kind, tribute, epoch, kills, razed buildings, quest points, out of game. Begin / End mark the range.",
+"uses": 0,
+"example": ""
+},
+"MilBuildings": {
+"value": 14,
+"branch": "Client, Server",
+"doc": "Statistic sample index (end-of-game statistics): resources collected / paid (food, wood, stone, skulls), unit and building counts by kind, tribute, epoch, kills, razed buildings, quest points, out of game. Begin / End mark the range.",
+"uses": 0,
+"example": ""
+},
+"DefBuildings": {
+"value": 15,
+"branch": "Client, Server",
+"doc": "Statistic sample index (end-of-game statistics): resources collected / paid (food, wood, stone, skulls), unit and building counts by kind, tribute, epoch, kills, razed buildings, quest points, out of game. Begin / End mark the range.",
+"uses": 0,
+"example": ""
+},
+"Tribute": {
+"value": 16,
+"branch": "Client, Server",
+"doc": "Statistic sample index (end-of-game statistics): resources collected / paid (food, wood, stone, skulls), unit and building counts by kind, tribute, epoch, kills, razed buildings, quest points, out of game. Begin / End mark the range.",
+"uses": 0,
+"example": ""
+},
+"Epoch": {
+"value": 17,
+"branch": "Client, Server",
+"doc": "Statistic sample index (end-of-game statistics): resources collected / paid (food, wood, stone, skulls), unit and building counts by kind, tribute, epoch, kills, razed buildings, quest points, out of game. Begin / End mark the range.",
+"uses": 0,
+"example": ""
+},
+"KilledAnimals": {
+"value": 18,
+"branch": "Client, Server",
+"doc": "Statistic sample index (end-of-game statistics): resources collected / paid (food, wood, stone, skulls), unit and building counts by kind, tribute, epoch, kills, razed buildings, quest points, out of game. Begin / End mark the range.",
+"uses": 0,
+"example": ""
+},
+"KilledEnemies": {
+"value": 19,
+"branch": "Client, Server",
+"doc": "Statistic sample index (end-of-game statistics): resources collected / paid (food, wood, stone, skulls), unit and building counts by kind, tribute, epoch, kills, razed buildings, quest points, out of game. Begin / End mark the range.",
+"uses": 0,
+"example": ""
+},
+"RazedBuildings": {
+"value": 20,
+"branch": "Client, Server",
+"doc": "Statistic sample index (end-of-game statistics): resources collected / paid (food, wood, stone, skulls), unit and building counts by kind, tribute, epoch, kills, razed buildings, quest points, out of game. Begin / End mark the range.",
+"uses": 0,
+"example": ""
+},
+"QuestPointsMain": {
+"value": 21,
+"branch": "Client, Server",
+"doc": "Statistic sample index (end-of-game statistics): resources collected / paid (food, wood, stone, skulls), unit and building counts by kind, tribute, epoch, kills, razed buildings, quest points, out of game. Begin / End mark the range.",
+"uses": 0,
+"example": ""
+},
+"QuestPointsSub": {
+"value": 22,
+"branch": "Client, Server",
+"doc": "Statistic sample index (end-of-game statistics): resources collected / paid (food, wood, stone, skulls), unit and building counts by kind, tribute, epoch, kills, razed buildings, quest points, out of game. Begin / End mark the range.",
+"uses": 0,
+"example": ""
+},
+"OutOfGame": {
+"value": 23,
+"branch": "Client, Server",
+"doc": "Statistic sample index (end-of-game statistics): resources collected / paid (food, wood, stone, skulls), unit and building counts by kind, tribute, epoch, kills, razed buildings, quest points, out of game. Begin / End mark the range.",
+"uses": 0,
+"example": ""
+},
+"End": {
+"value": 24,
+"branch": "Client, Server",
+"doc": "Statistic sample index (end-of-game statistics): resources collected / paid (food, wood, stone, skulls), unit and building counts by kind, tribute, epoch, kills, razed buildings, quest points, out of game. Begin / End mark the range.",
+"uses": 0,
+"example": ""
+}
+},
+"CGraphData": {
+"Invalid": {
+"value": -1,
+"branch": "Client, Server",
+"doc": "Graph of the end-of-game statistics: units (all / civilian / military), buildings, resources (food, wood, stone, skulls, all) and their totals. Start / End mark the range.",
+"uses": 0,
+"example": ""
+},
+"Start": {
+"value": 0,
+"branch": "Client, Server",
+"doc": "Graph of the end-of-game statistics: units (all / civilian / military), buildings, resources (food, wood, stone, skulls, all) and their totals. Start / End mark the range.",
+"uses": 0,
+"example": ""
+},
+"AllUnits": {
+"value": 0,
+"branch": "Client, Server",
+"doc": "Graph of the end-of-game statistics: units (all / civilian / military), buildings, resources (food, wood, stone, skulls, all) and their totals. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:143"
+},
+"AllCivilians": {
+"value": 1,
+"branch": "Client, Server",
+"doc": "Graph of the end-of-game statistics: units (all / civilian / military), buildings, resources (food, wood, stone, skulls, all) and their totals. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:144"
+},
+"AllMilitary": {
+"value": 2,
+"branch": "Client, Server",
+"doc": "Graph of the end-of-game statistics: units (all / civilian / military), buildings, resources (food, wood, stone, skulls, all) and their totals. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:145"
+},
+"AllBuildings": {
+"value": 3,
+"branch": "Client, Server",
+"doc": "Graph of the end-of-game statistics: units (all / civilian / military), buildings, resources (food, wood, stone, skulls, all) and their totals. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:146"
+},
+"Food": {
+"value": 4,
+"branch": "Client, Server",
+"doc": "Graph of the end-of-game statistics: units (all / civilian / military), buildings, resources (food, wood, stone, skulls, all) and their totals. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:149"
+},
+"Wood": {
+"value": 5,
+"branch": "Client, Server",
+"doc": "Graph of the end-of-game statistics: units (all / civilian / military), buildings, resources (food, wood, stone, skulls, all) and their totals. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:150"
+},
+"Stone": {
+"value": 6,
+"branch": "Client, Server",
+"doc": "Graph of the end-of-game statistics: units (all / civilian / military), buildings, resources (food, wood, stone, skulls, all) and their totals. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:151"
+},
+"Skulls": {
+"value": 7,
+"branch": "Client, Server",
+"doc": "Graph of the end-of-game statistics: units (all / civilian / military), buildings, resources (food, wood, stone, skulls, all) and their totals. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:152"
+},
+"AllResources": {
+"value": 8,
+"branch": "Client, Server",
+"doc": "Graph of the end-of-game statistics: units (all / civilian / military), buildings, resources (food, wood, stone, skulls, all) and their totals. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:148"
+},
+"FoodTotal": {
+"value": 9,
+"branch": "Client, Server",
+"doc": "Graph of the end-of-game statistics: units (all / civilian / military), buildings, resources (food, wood, stone, skulls, all) and their totals. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:155"
+},
+"WoodTotal": {
+"value": 10,
+"branch": "Client, Server",
+"doc": "Graph of the end-of-game statistics: units (all / civilian / military), buildings, resources (food, wood, stone, skulls, all) and their totals. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:156"
+},
+"StoneTotal": {
+"value": 11,
+"branch": "Client, Server",
+"doc": "Graph of the end-of-game statistics: units (all / civilian / military), buildings, resources (food, wood, stone, skulls, all) and their totals. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:157"
+},
+"SkullsTotal": {
+"value": 12,
+"branch": "Client, Server",
+"doc": "Graph of the end-of-game statistics: units (all / civilian / military), buildings, resources (food, wood, stone, skulls, all) and their totals. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:158"
+},
+"AllResourcesTotal": {
+"value": 13,
+"branch": "Client, Server",
+"doc": "Graph of the end-of-game statistics: units (all / civilian / military), buildings, resources (food, wood, stone, skulls, all) and their totals. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:154"
+},
+"End": {
+"value": 14,
+"branch": "Client, Server",
+"doc": "Graph of the end-of-game statistics: units (all / civilian / military), buildings, resources (food, wood, stone, skulls, all) and their totals. Start / End mark the range.",
+"uses": 0,
+"example": ""
+}
+},
+"CTableData": {
+"Invalid": {
+"value": -1,
+"branch": "Client, Server",
+"doc": "Table of the end-of-game statistics: overview, economy, military, buildings, fights, inventions (epochs 2-5) and quests. Start / End mark the range.",
+"uses": 0,
+"example": ""
+},
+"Start": {
+"value": 0,
+"branch": "Client, Server",
+"doc": "Table of the end-of-game statistics: overview, economy, military, buildings, fights, inventions (epochs 2-5) and quests. Start / End mark the range.",
+"uses": 0,
+"example": ""
+},
+"Overview_Economical": {
+"value": 0,
+"branch": "Client, Server",
+"doc": "Table of the end-of-game statistics: overview, economy, military, buildings, fights, inventions (epochs 2-5) and quests. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:780"
+},
+"Overview_Units": {
+"value": 1,
+"branch": "Client, Server",
+"doc": "Table of the end-of-game statistics: overview, economy, military, buildings, fights, inventions (epochs 2-5) and quests. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:781"
+},
+"Overview_Buildings": {
+"value": 2,
+"branch": "Client, Server",
+"doc": "Table of the end-of-game statistics: overview, economy, military, buildings, fights, inventions (epochs 2-5) and quests. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:782"
+},
+"Overview_Invention": {
+"value": 3,
+"branch": "Client, Server",
+"doc": "Table of the end-of-game statistics: overview, economy, military, buildings, fights, inventions (epochs 2-5) and quests. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:783"
+},
+"Economical_Food": {
+"value": 4,
+"branch": "Client, Server",
+"doc": "Table of the end-of-game statistics: overview, economy, military, buildings, fights, inventions (epochs 2-5) and quests. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:786"
+},
+"Economical_Wood": {
+"value": 5,
+"branch": "Client, Server",
+"doc": "Table of the end-of-game statistics: overview, economy, military, buildings, fights, inventions (epochs 2-5) and quests. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:787"
+},
+"Economical_Stone": {
+"value": 6,
+"branch": "Client, Server",
+"doc": "Table of the end-of-game statistics: overview, economy, military, buildings, fights, inventions (epochs 2-5) and quests. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:788"
+},
+"Economical_Skulls": {
+"value": 7,
+"branch": "Client, Server",
+"doc": "Table of the end-of-game statistics: overview, economy, military, buildings, fights, inventions (epochs 2-5) and quests. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:789"
+},
+"Economical_Worker": {
+"value": 8,
+"branch": "Client, Server",
+"doc": "Table of the end-of-game statistics: overview, economy, military, buildings, fights, inventions (epochs 2-5) and quests. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:790"
+},
+"Economical_Tribute": {
+"value": 9,
+"branch": "Client, Server",
+"doc": "Table of the end-of-game statistics: overview, economy, military, buildings, fights, inventions (epochs 2-5) and quests. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:791"
+},
+"Military_Infantry": {
+"value": 10,
+"branch": "Client, Server",
+"doc": "Table of the end-of-game statistics: overview, economy, military, buildings, fights, inventions (epochs 2-5) and quests. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:794"
+},
+"Military_Animals": {
+"value": 11,
+"branch": "Client, Server",
+"doc": "Table of the end-of-game statistics: overview, economy, military, buildings, fights, inventions (epochs 2-5) and quests. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:795"
+},
+"Military_Vehicles": {
+"value": 12,
+"branch": "Client, Server",
+"doc": "Table of the end-of-game statistics: overview, economy, military, buildings, fights, inventions (epochs 2-5) and quests. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:796"
+},
+"Military_Ships": {
+"value": 13,
+"branch": "Client, Server",
+"doc": "Table of the end-of-game statistics: overview, economy, military, buildings, fights, inventions (epochs 2-5) and quests. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:797"
+},
+"Buildings_Economical": {
+"value": 14,
+"branch": "Client, Server",
+"doc": "Table of the end-of-game statistics: overview, economy, military, buildings, fights, inventions (epochs 2-5) and quests. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:800"
+},
+"Buildings_Military": {
+"value": 15,
+"branch": "Client, Server",
+"doc": "Table of the end-of-game statistics: overview, economy, military, buildings, fights, inventions (epochs 2-5) and quests. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:801"
+},
+"Buildings_Defense": {
+"value": 16,
+"branch": "Client, Server",
+"doc": "Table of the end-of-game statistics: overview, economy, military, buildings, fights, inventions (epochs 2-5) and quests. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:802"
+},
+"Fights_UnitsLost": {
+"value": 17,
+"branch": "Client, Server",
+"doc": "Table of the end-of-game statistics: overview, economy, military, buildings, fights, inventions (epochs 2-5) and quests. Start / End mark the range.",
+"uses": 2,
+"example": "Scripts/Game/UI/StatisticScreen.usl:605"
+},
+"Fights_BuildingsLost": {
+"value": 18,
+"branch": "Client, Server",
+"doc": "Table of the end-of-game statistics: overview, economy, military, buildings, fights, inventions (epochs 2-5) and quests. Start / End mark the range.",
+"uses": 2,
+"example": "Scripts/Game/UI/StatisticScreen.usl:606"
+},
+"Fights_EnemiesKilled": {
+"value": 19,
+"branch": "Client, Server",
+"doc": "Table of the end-of-game statistics: overview, economy, military, buildings, fights, inventions (epochs 2-5) and quests. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:807"
+},
+"Fights_BuildingsRazed": {
+"value": 20,
+"branch": "Client, Server",
+"doc": "Table of the end-of-game statistics: overview, economy, military, buildings, fights, inventions (epochs 2-5) and quests. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:808"
+},
+"Fights_AnimalsKilled": {
+"value": 21,
+"branch": "Client, Server",
+"doc": "Table of the end-of-game statistics: overview, economy, military, buildings, fights, inventions (epochs 2-5) and quests. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:809"
+},
+"Invention_Epoch_2": {
+"value": 22,
+"branch": "Client, Server",
+"doc": "Table of the end-of-game statistics: overview, economy, military, buildings, fights, inventions (epochs 2-5) and quests. Start / End mark the range.",
+"uses": 2,
+"example": "Scripts/Game/UI/StatisticScreen.usl:608"
+},
+"Invention_Epoch_3": {
+"value": 23,
+"branch": "Client, Server",
+"doc": "Table of the end-of-game statistics: overview, economy, military, buildings, fights, inventions (epochs 2-5) and quests. Start / End mark the range.",
+"uses": 2,
+"example": "Scripts/Game/UI/StatisticScreen.usl:610"
+},
+"Invention_Epoch_4": {
+"value": 24,
+"branch": "Client, Server",
+"doc": "Table of the end-of-game statistics: overview, economy, military, buildings, fights, inventions (epochs 2-5) and quests. Start / End mark the range.",
+"uses": 2,
+"example": "Scripts/Game/UI/StatisticScreen.usl:612"
+},
+"Invention_Epoch_5": {
+"value": 25,
+"branch": "Client, Server",
+"doc": "Table of the end-of-game statistics: overview, economy, military, buildings, fights, inventions (epochs 2-5) and quests. Start / End mark the range.",
+"uses": 2,
+"example": "Scripts/Game/UI/StatisticScreen.usl:614"
+},
+"Quest_QuestPointsAll": {
+"value": 26,
+"branch": "Client, Server",
+"doc": "Table of the end-of-game statistics: overview, economy, military, buildings, fights, inventions (epochs 2-5) and quests. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:819"
+},
+"Quest_QuestPointsMain": {
+"value": 27,
+"branch": "Client, Server",
+"doc": "Table of the end-of-game statistics: overview, economy, military, buildings, fights, inventions (epochs 2-5) and quests. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:820"
+},
+"Quest_QuestPointsSub": {
+"value": 28,
+"branch": "Client, Server",
+"doc": "Table of the end-of-game statistics: overview, economy, military, buildings, fights, inventions (epochs 2-5) and quests. Start / End mark the range.",
+"uses": 1,
+"example": "Scripts/Game/UI/StatisticScreen.usl:821"
+},
+"End": {
+"value": 29,
+"branch": "Client, Server",
+"doc": "Table of the end-of-game statistics: overview, economy, military, buildings, fights, inventions (epochs 2-5) and quests. Start / End mark the range.",
+"uses": 0,
+"example": ""
+}
+},
+"CStatsView": {
+"Overview": {
+"value": 1000,
+"branch": "Client, Server",
+"doc": "Page / graph id of the statistics view: the pages (1000-1006), unit graphs (2000-2003), resource graphs (3000-3004) and resource total graphs (4000-4004).",
+"uses": 0,
+"example": ""
+},
+"Economical": {
+"value": 1001,
+"branch": "Client, Server",
+"doc": "Page / graph id of the statistics view: the pages (1000-1006), unit graphs (2000-2003), resource graphs (3000-3004) and resource total graphs (4000-4004).",
+"uses": 0,
+"example": ""
+},
+"Military": {
+"value": 1002,
+"branch": "Client, Server",
+"doc": "Page / graph id of the statistics view: the pages (1000-1006), unit graphs (2000-2003), resource graphs (3000-3004) and resource total graphs (4000-4004).",
+"uses": 0,
+"example": ""
+},
+"Buildings": {
+"value": 1003,
+"branch": "Client, Server",
+"doc": "Page / graph id of the statistics view: the pages (1000-1006), unit graphs (2000-2003), resource graphs (3000-3004) and resource total graphs (4000-4004).",
+"uses": 0,
+"example": ""
+},
+"Fights": {
+"value": 1004,
+"branch": "Client, Server",
+"doc": "Page / graph id of the statistics view: the pages (1000-1006), unit graphs (2000-2003), resource graphs (3000-3004) and resource total graphs (4000-4004).",
+"uses": 0,
+"example": ""
+},
+"Invention": {
+"value": 1005,
+"branch": "Client, Server",
+"doc": "Page / graph id of the statistics view: the pages (1000-1006), unit graphs (2000-2003), resource graphs (3000-3004) and resource total graphs (4000-4004).",
+"uses": 0,
+"example": ""
+},
+"Quest": {
+"value": 1006,
+"branch": "Client, Server",
+"doc": "Page / graph id of the statistics view: the pages (1000-1006), unit graphs (2000-2003), resource graphs (3000-3004) and resource total graphs (4000-4004).",
+"uses": 0,
+"example": ""
+},
+"AllUnits": {
+"value": 2000,
+"branch": "Client, Server",
+"doc": "Page / graph id of the statistics view: the pages (1000-1006), unit graphs (2000-2003), resource graphs (3000-3004) and resource total graphs (4000-4004).",
+"uses": 0,
+"example": ""
+},
+"AllCivilians": {
+"value": 2001,
+"branch": "Client, Server",
+"doc": "Page / graph id of the statistics view: the pages (1000-1006), unit graphs (2000-2003), resource graphs (3000-3004) and resource total graphs (4000-4004).",
+"uses": 0,
+"example": ""
+},
+"AllMilitary": {
+"value": 2002,
+"branch": "Client, Server",
+"doc": "Page / graph id of the statistics view: the pages (1000-1006), unit graphs (2000-2003), resource graphs (3000-3004) and resource total graphs (4000-4004).",
+"uses": 0,
+"example": ""
+},
+"AllBuildings": {
+"value": 2003,
+"branch": "Client, Server",
+"doc": "Page / graph id of the statistics view: the pages (1000-1006), unit graphs (2000-2003), resource graphs (3000-3004) and resource total graphs (4000-4004).",
+"uses": 0,
+"example": ""
+},
+"AllResource": {
+"value": 3000,
+"branch": "Client, Server",
+"doc": "Page / graph id of the statistics view: the pages (1000-1006), unit graphs (2000-2003), resource graphs (3000-3004) and resource total graphs (4000-4004).",
+"uses": 0,
+"example": ""
+},
+"AllFood": {
+"value": 3001,
+"branch": "Client, Server",
+"doc": "Page / graph id of the statistics view: the pages (1000-1006), unit graphs (2000-2003), resource graphs (3000-3004) and resource total graphs (4000-4004).",
+"uses": 0,
+"example": ""
+},
+"AllWood": {
+"value": 3002,
+"branch": "Client, Server",
+"doc": "Page / graph id of the statistics view: the pages (1000-1006), unit graphs (2000-2003), resource graphs (3000-3004) and resource total graphs (4000-4004).",
+"uses": 0,
+"example": ""
+},
+"AllStone": {
+"value": 3003,
+"branch": "Client, Server",
+"doc": "Page / graph id of the statistics view: the pages (1000-1006), unit graphs (2000-2003), resource graphs (3000-3004) and resource total graphs (4000-4004).",
+"uses": 0,
+"example": ""
+},
+"AllSkulls": {
+"value": 3004,
+"branch": "Client, Server",
+"doc": "Page / graph id of the statistics view: the pages (1000-1006), unit graphs (2000-2003), resource graphs (3000-3004) and resource total graphs (4000-4004).",
+"uses": 0,
+"example": ""
+},
+"AllResourceTotal": {
+"value": 4000,
+"branch": "Client, Server",
+"doc": "Page / graph id of the statistics view: the pages (1000-1006), unit graphs (2000-2003), resource graphs (3000-3004) and resource total graphs (4000-4004).",
+"uses": 0,
+"example": ""
+},
+"AllFoodTotal": {
+"value": 4001,
+"branch": "Client, Server",
+"doc": "Page / graph id of the statistics view: the pages (1000-1006), unit graphs (2000-2003), resource graphs (3000-3004) and resource total graphs (4000-4004).",
+"uses": 0,
+"example": ""
+},
+"AllWoodTotal": {
+"value": 4002,
+"branch": "Client, Server",
+"doc": "Page / graph id of the statistics view: the pages (1000-1006), unit graphs (2000-2003), resource graphs (3000-3004) and resource total graphs (4000-4004).",
+"uses": 0,
+"example": ""
+},
+"AllStoneTotal": {
+"value": 4003,
+"branch": "Client, Server",
+"doc": "Page / graph id of the statistics view: the pages (1000-1006), unit graphs (2000-2003), resource graphs (3000-3004) and resource total graphs (4000-4004).",
+"uses": 0,
+"example": ""
+},
+"AllSkullsTotal": {
+"value": 4004,
+"branch": "Client, Server",
+"doc": "Page / graph id of the statistics view: the pages (1000-1006), unit graphs (2000-2003), resource graphs (3000-3004) and resource total graphs (4000-4004).",
+"uses": 0,
+"example": ""
+}
+},
+"CConfig": {
+"CL_Default": {
+"value": -1,
+"branch": "Ai, Client, Server",
+"doc": "Config level of CConfig (from the names): default, all users system, user system, all users application, user application.",
+"uses": 0,
+"example": ""
+},
+"CL_AllSys": {
+"value": 0,
+"branch": "Ai, Client, Server",
+"doc": "Config level of CConfig (from the names): default, all users system, user system, all users application, user application.",
+"uses": 0,
+"example": ""
+},
+"CL_UsrSys": {
+"value": 1,
+"branch": "Ai, Client, Server",
+"doc": "Config level of CConfig (from the names): default, all users system, user system, all users application, user application.",
+"uses": 0,
+"example": ""
+},
+"CL_AllApp": {
+"value": 2,
+"branch": "Ai, Client, Server",
+"doc": "Config level of CConfig (from the names): default, all users system, user system, all users application, user application.",
+"uses": 0,
+"example": ""
+},
+"CL_UsrApp": {
+"value": 3,
+"branch": "Ai, Client, Server",
+"doc": "Config level of CConfig (from the names): default, all users system, user system, all users application, user application.",
+"uses": 0,
+"example": ""
+}
+},
+"CWrapBase": {
+"Fred_1": {
+"value": 1,
+"branch": "Ai, Client, Server",
+"doc": "Bit flags of CWrapBase (their meaning is not known; the scripts don't use them).",
+"uses": 0,
+"example": ""
+},
+"Fred_2": {
+"value": 2,
+"branch": "Ai, Client, Server",
+"doc": "Bit flags of CWrapBase (their meaning is not known; the scripts don't use them).",
+"uses": 0,
+"example": ""
+},
+"Fred_3": {
+"value": 4,
+"branch": "Ai, Client, Server",
+"doc": "Bit flags of CWrapBase (their meaning is not known; the scripts don't use them).",
+"uses": 0,
+"example": ""
+}
+},
+"Profiler.KSCP": {
+"DSM_ByName": {
+"value": 0,
+"branch": "Ai, Client, Server",
+"doc": "Sort mode of the script profiler output: by name, by calls, by own time, by total time, by average own time, by average total time.",
+"uses": 0,
+"example": ""
+},
+"DSM_ByCalls": {
+"value": 1,
+"branch": "Ai, Client, Server",
+"doc": "Sort mode of the script profiler output: by name, by calls, by own time, by total time, by average own time, by average total time.",
+"uses": 0,
+"example": ""
+},
+"DSM_ByOwnTime": {
+"value": 2,
+"branch": "Ai, Client, Server",
+"doc": "Sort mode of the script profiler output: by name, by calls, by own time, by total time, by average own time, by average total time.",
+"uses": 0,
+"example": ""
+},
+"DSM_ByTotalTime": {
+"value": 3,
+"branch": "Ai, Client, Server",
+"doc": "Sort mode of the script profiler output: by name, by calls, by own time, by total time, by average own time, by average total time.",
+"uses": 0,
+"example": ""
+},
+"DSM_ByAvgOwnTime": {
+"value": 4,
+"branch": "Ai, Client, Server",
+"doc": "Sort mode of the script profiler output: by name, by calls, by own time, by total time, by average own time, by average total time.",
+"uses": 0,
+"example": ""
+},
+"DSM_ByAvgTotalTime": {
+"value": 5,
+"branch": "Ai, Client, Server",
+"doc": "Sort mode of the script profiler output: by name, by calls, by own time, by total time, by average own time, by average total time.",
+"uses": 0,
+"example": ""
+}
+}
+}
+}

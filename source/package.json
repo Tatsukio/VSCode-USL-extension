@@ -2,7 +2,7 @@
   "name": "usl-language",
   "displayName": "ParaWorld USL",
   "description": "ParaWorld / MIRAGE USL script support: syntax highlighting, IntelliSense, diagnostics (syntax, types, semantics, unused variables, dead code), hover and go to definition.",
-  "version": "0.6.0",
+  "version": "0.8.0",
   "publisher": "paraworld-community",
   "license": "MIT",
   "engines": {
@@ -173,7 +173,12 @@
             "`if(x) then`, `for(i = 0) cond(i < n) iter(i++) do`: only a space between `)` and the keyword after it.",
             "Spaces around block keywords are not changed."
           ],
-          "markdownDescription": "**Format**: spaces around the block keywords `if`, `elseif`, `while`, `for`, `cond`, `iter`, `until`, `switch`, `case`, `return` and their parentheses, and before `then` / `do`. Only inserts a space where there is none."
+          "markdownDescription": "**Format**: spaces around the block keywords `if`, `elseif`, `while`, `for`, `cond`, `iter`, `until`, `switch`, `case`, `return`, `iterloop` and their parentheses, and before `then` / `do`. Only inserts a space where there is none."
+        },
+        "usl.format.commaSpaces": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "**Format** puts a space after each comma in parameter lists and call arguments: `proc void F(int a,int b)` becomes `proc void F(int a, int b)`, `F(1,2)` becomes `F(1, 2)`. Commas in `var int a,b;` and inside `{…}` / `[…]` are not changed; a comma at the end of a line is left as it is."
         },
         "usl.format.simplify.returnParens": {
           "type": "boolean",
@@ -189,6 +194,21 @@
           "type": "boolean",
           "default": true,
           "markdownDescription": "**Format** uses the string methods for empty strings: `s == \"\"` becomes `s.IsEmpty()`, `s != \"\"` becomes `!s.IsEmpty()`, the statement `s = \"\";` becomes `s.Empty();`. Only where the checker knows that the other side is a `string` (not for `CFourCC` and unknown types); a receiver that is not a simple name / member / call / index is left as it is."
+        },
+        "usl.format.simplify.emptyStringsInComments": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "With `usl.format.simplify.emptyStrings`, also in commented-out code (`//` and `/* … */`): `s != \"\"` becomes `!s.IsEmpty()`, `s == \"\"` becomes `s.IsEmpty()`, `s = \"\";` becomes `s.Empty();`. A comment has no types, so the other side counts as a string only when it ends in a name with a string prefix (`sName`, `m_sName`, `p_sPath`, `p_rsText`, `asList[i]`) or a call of a function that returns `string` wherever it is declared (`GetProjectile()`). `CFourCC` names (`m_xType`) and ambiguous functions (`GetValue`) are left as they are."
+        },
+        "usl.format.simplify.defaultInits": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "**Format** removes initial values that a local variable gets anyway: `var string s = \"\";` becomes `var string s;`, the same for `int` `0`, `real` `0.0`, `bool` `false`, `bitset` `0b`, `vec2` / `vec3` / `vec4` `{0.0, …}`, `point` `{0,0}`, `rect` `{0,0,0,0}` and `color` `{{0,0,0,255}}`. Not for declarations inside loops (`for`, `while`, `repeat`, iterator loops), pointers, arrays or class types."
+        },
+        "usl.format.simplify.constructorDefaults": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "**Format** removes the lines at the start of a constructor that give a member of the class its default value (`m_sName = \"\";`, `m_iCount = 0;`, `m_fTime = 0.0;`, `m_bDone = false;`, `m_vPos = {0.0,0.0,0.0};`). Only members of those types of the same class, only in the block of literal assignments at the very start of the constructor, only if the member is not assigned twice there and the line holds nothing else (no comment)."
         }
       }
     },

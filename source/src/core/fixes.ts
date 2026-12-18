@@ -1,5 +1,5 @@
 // Source fixes: remove unused local variables, format (indentation and spaces).
-import { ClassDecl, Expr, Stmt, VarDecl } from './ast';
+import { ClassDecl, Expr, ProcDecl, Stmt, VarDecl } from './ast';
 import { CheckResult } from './analyzer';
 import { lex, Token } from './lexer';
 import { parse } from './parser';
@@ -238,7 +238,7 @@ export function mapBack(base: Edit[], later: Edit[]): Edit[] {
 
 // ------------------------------------------------------------ formatting
 
-export interface FormatOptions { indent: string; innerSpaces: 'keep' | 'collapse'; tabSize?: number; alignMembers?: boolean; operatorSpaces?: boolean; keywordSpaces?: 'around' | 'outside' | 'off'; }
+export interface FormatOptions { indent: string; innerSpaces: 'keep' | 'collapse'; tabSize?: number; alignMembers?: boolean; operatorSpaces?: boolean; keywordSpaces?: 'around' | 'outside' | 'off'; commaSpaces?: boolean; iterloopSpace?: boolean; }
 export interface FormatResult { edits: Edit[]; skipped?: string; }
 
 const CLOSE_OF: Record<string, string[]> = Object.assign(Object.create(null), {
@@ -441,6 +441,7 @@ export function formatEdits(text: string, o: FormatOptions): FormatResult {
   const kwMode = o.keywordSpaces ?? 'around';
   if (kwMode !== 'off') {
     const OPEN = new Set(['if', 'elseif', 'while', 'for', 'cond', 'iter', 'until', 'switch', 'case', 'return']);
+    if (o.iterloopSpace !== false) OPEN.add('iterloop');   // 'iterloop(xList, i) do' -> 'iterloop (xList, i) do' (MIRAGE master has none)
     const AFTER = new Set(['then', 'do', 'cond', 'iter']);
     const have = new Set(edits.filter(e => e.start === e.end).map(e => e.start));
     for (let k = 0; k < toks.length; k++) {
@@ -449,6 +450,22 @@ export function formatEdits(text: string, o: FormatOptions): FormatResult {
       const prev = toks[k - 1], next = toks[k + 1];
       if (kwMode === 'around' && OPEN.has(t.text) && next && next.text === '(' && next.start === t.end && !have.has(t.end)) { have.add(t.end); edits.push({ start: t.end, end: t.end, text: ' ' }); }
       if (AFTER.has(t.text) && prev && prev.text === ')' && prev.end === t.start && !have.has(t.start)) { have.add(t.start); edits.push({ start: t.start, end: t.start, text: ' ' }); }
+    }
+  }
+  // a space after ',' in parameter and argument lists: 'proc void F(int a,int b)' / 'F(a,b)' -> 'F(a, b)'.
+  // Only commas directly inside '(...)' (not '{1,2,3}', '[...]' or 'var int a,b;'), and only if the next token is on
+  // the same line right after the comma. Off unless set (the MIRAGE master style has no spaces there).
+  if (o.commaSpaces === true) {
+    const have = new Set(edits.filter(e => e.start === e.end).map(e => e.start));
+    const stack: string[] = [];
+    for (let k = 0; k < toks.length; k++) {
+      const t = toks[k];
+      if (t.text === '(' || t.text === '[' || t.text === '{') stack.push(t.text);
+      else if (t.text === ')' || t.text === ']' || t.text === '}') stack.pop();
+      else if (t.text === ',' && stack[stack.length - 1] === '(') {
+        const next = toks[k + 1];
+        if (next && next.start === t.end && !have.has(t.end)) { have.add(t.end); edits.push({ start: t.end, end: t.end, text: ' ' }); }
+      }
     }
   }
   // safety: the tokens must be the same afterwards
@@ -464,6 +481,138 @@ export interface SimplifyOptions {
   returnParens: boolean;   // 'return (true);' -> 'return true;'
   boolCompares: boolean;   // 'x == true' -> 'x', 'x == false' / 'x != true' -> '!x', 'x != false' -> 'x'
   emptyStrings: boolean;   // 's == ""' -> 's.IsEmpty()', 's != ""' -> '!s.IsEmpty()', 's = "";' -> 's.Empty();'
+  defaultInits?: boolean;  // 'var int i = 0;' -> 'var int i;' (string "", int 0, real 0.0, bool false; not inside loops)
+  constructorDefaults?: boolean;  // constructor: leading 'm_iX = 0;' for own members of those types removed
+  emptyStringsInComments?: boolean;  // the empty-string rewrite also in commented-out code (types guessed, see commentEmptyEdits)
+  stringFunctions?: Set<string>;     // names of functions that return string (Program.stringFunctionNames), for comments
+}
+
+// commented-out code: 's == ""' -> 's.IsEmpty()', 's != ""' -> '!s.IsEmpty()', 's = "";' -> 's.Empty();'. There are no types in
+// a comment, so the other side counts as a string when it is a simple chain (names, '.', '^', calls, indexes) that ends in
+// - a call of a function that returns string everywhere (p_xFns), or
+// - a name with a string prefix (sName, m_sName, p_sPath, p_rsText, po_sOut, ms_sX) or an indexed string array (asList[i]).
+const STRING_NAME = /^(m_|ms_|p_|po_)?r?s[A-Z0-9_]/;
+const STRING_ARRAY = /^(m_|ms_|p_|po_)?r?as[A-Z0-9_]/;
+const IDENT_CH = /[A-Za-z0-9_]/;
+export function commentEmptyEdits(text: string, comments: { start: number; end: number }[], p_xFns: Set<string>): Edit[] {
+  const edits: Edit[] = [];
+  // start of the chain that ends at 'end' (exclusive), or -1
+  const chainStart = (s: string, end: number, lo: number): number => {
+    let i = end; let need = true;   // need: an identifier or ')' / ']' must come next (going left)
+    while (i > lo) {
+      const c = s[i - 1];
+      if (c === ')' || c === ']') {
+        const open = c === ')' ? '(' : '['; let depth = 0; let j = i - 1;
+        for (; j >= lo; j--) {
+          const d = s[j];
+          if (d === '"') { j = s.lastIndexOf('"', j - 1); if (j < lo) return -1; continue; }
+          if (d === c) depth++;
+          else if (d === open && --depth === 0) break;
+        }
+        if (j < lo) return -1;
+        i = j; need = true;
+        if (c === ')') { if (i <= lo || !IDENT_CH.test(s[i - 1])) return -1; }   // a call needs a name: '(x)' is no chain
+        continue;
+      }
+      if (IDENT_CH.test(c)) {
+        let j = i; while (j > lo && IDENT_CH.test(s[j - 1])) j--;
+        if (!/[A-Za-z_]/.test(s[j])) return -1;
+        i = j; need = false;
+        if (i > lo && (s[i - 1] === '.' || s[i - 1] === '^')) { i--; need = true; if (i > lo && s[i - 1] === '^') i--; continue; }
+        break;
+      }
+      if (c === '^') { i--; need = true; continue; }
+      break;
+    }
+    if (need || i >= end) return -1;
+    if (i > lo && (IDENT_CH.test(s[i - 1]) || s[i - 1] === '.')) return -1;
+    return i;
+  };
+  // end of the chain that starts at 'start' (an identifier), or -1
+  const chainEnd = (s: string, start: number, hi: number): number => {
+    let i = start;
+    const ident = () => { if (i >= hi || !/[A-Za-z_]/.test(s[i])) return false; while (i < hi && IDENT_CH.test(s[i])) i++; return true; };
+    const group = (open: string, close: string) => { let depth = 0; for (; i < hi; i++) { const d = s[i]; if (d === '"') { const q = s.indexOf('"', i + 1); if (q < 0 || q >= hi) return false; i = q; continue; } if (d === open) depth++; else if (d === close && --depth === 0) { i++; return true; } } return false; };
+    if (!ident()) return -1;
+    for (;;) {
+      if (s[i] === '(') { if (!group('(', ')')) return -1; continue; }
+      if (s[i] === '[') { if (!group('[', ']')) return -1; continue; }
+      if (s[i] === '^' && s[i + 1] === '.') { i += 2; if (!ident()) return -1; continue; }
+      if (s[i] === '^') { i++; continue; }
+      if (s[i] === '.' && /[A-Za-z_]/.test(s[i + 1] ?? '')) { i++; ident(); continue; }
+      break;
+    }
+    return i;
+  };
+  // the last part of a chain decides: a call's function name, an indexed array's name, or the name itself
+  const isStringChain = (ch: string): boolean => {
+    if (ch.endsWith(')')) {
+      let depth = 0, k = ch.length - 1;
+      for (; k >= 0; k--) { if (ch[k] === ')') depth++; else if (ch[k] === '(' && --depth === 0) break; }
+      const name = /([A-Za-z_][A-Za-z0-9_]*)$/.exec(ch.slice(0, k));
+      return !!name && p_xFns.has(name[1]);
+    }
+    if (ch.endsWith(']')) { const k = ch.indexOf('['); const name = /([A-Za-z_][A-Za-z0-9_]*)$/.exec(ch.slice(0, k)); return !!name && STRING_ARRAY.test(name[1]); }
+    const m = /([A-Za-z_][A-Za-z0-9_]*)$/.exec(ch); return !!m && STRING_NAME.test(m[1]);
+  };
+  for (const c of comments) {
+    const s = text.slice(0, c.end);   // offsets stay the file's
+    // 'X == ""', 'X != ""'
+    const re1 = /(==|!=)[ \t]*""(?!")/g; re1.lastIndex = c.start;
+    let m: RegExpExecArray | null;
+    while ((m = re1.exec(s)) && m.index < c.end) {
+      let e = m.index; while (e > c.start && (s[e - 1] === ' ' || s[e - 1] === '\t')) e--;
+      const b = chainStart(s, e, c.start); if (b < 0) continue;
+      const ch = s.slice(b, e); if (!isStringChain(ch)) continue;
+      if (b > c.start && s[b - 1] === '!' ) continue;
+      edits.push({ start: b, end: m.index + m[0].length, text: (m[1] === '!=' ? '!' : '') + ch + '.IsEmpty()' });
+    }
+    // '"" == X', '"" != X'
+    const re2 = /(?<!")""[ \t]*(==|!=)[ \t]*/g; re2.lastIndex = c.start;
+    while ((m = re2.exec(s)) && m.index < c.end) {
+      const from = m.index + m[0].length;
+      const e = chainEnd(s, from, c.end); if (e < 0) continue;
+      const ch = s.slice(from, e); if (!isStringChain(ch)) continue;
+      edits.push({ start: m.index, end: e, text: (m[1] === '!=' ? '!' : '') + ch + '.IsEmpty()' });
+    }
+    // 'X = "";' (an assignment statement)
+    const re3 = /(?<![=!<>+\-*\/|&])=[ \t]*""[ \t]*;/g; re3.lastIndex = c.start;
+    while ((m = re3.exec(s)) && m.index < c.end) {
+      let e = m.index; while (e > c.start && (s[e - 1] === ' ' || s[e - 1] === '\t')) e--;
+      const b = chainStart(s, e, c.start); if (b < 0) continue;
+      const ch = s.slice(b, e); if (!isStringChain(ch)) continue;
+      const before = s.slice(c.start, b);
+      if (/\bvar\s[^;]*$/.test(before) || /\bconst\s[^;]*$/.test(before) || /[,(]\s*$/.test(before)) continue;   // declarations, arguments
+      edits.push({ start: b, end: m.index + m[0].length, text: ch + '.Empty();' });
+    }
+  }
+  // overlapping matches (one inside another): keep the first
+  edits.sort((a, b) => a.start - b.start);
+  return edits.filter((e, i) => i === 0 || e.start >= edits[i - 1].end);
+}
+
+// the default value a local / member of type t gets when it is declared (prim types without '^' / 'array' only).
+// string "", int 0, real 0.0, bool false, bitset 0, vec2/vec3/vec4 all 0, point {0,0}, rect {0,0,0,0}, color {{0,0,0,255}}
+// (vec3 and bitset: original scripts add to / or into undeclared values; the others: the engine values the modders printed)
+const DEFAULT_TYPES = new Set(['string', 'int', 'real', 'bool', 'bitset', 'vec2', 'vec3', 'vec4', 'point', 'rect', 'color']);
+const VECTOR_SIZE: Record<string, number> = { vec2: 2, vec3: 3, vec4: 4, point: 2, rect: 4 };
+const isZeroNum = (e: Expr): boolean => { const u = unparen(e); return u.kind === 'lit' && (u.litType === 'int' || u.litType === 'real') && /^0*\.?0*f?$/i.test(u.text) && /0/.test(u.text); };
+export function isDefaultValue(t: { name: string; isArray: boolean; ptr: number } | undefined, e: Expr | undefined): boolean {
+  if (!t || !e || t.isArray || t.ptr > 0 || !DEFAULT_TYPES.has(t.name)) return false;
+  const u = unparen(e);
+  if (u.kind === 'vector') {
+    if (t.name === 'color') return u.isColor && u.items.length === 4 && u.items.slice(0, 3).every(isZeroNum) && (() => { const a = unparen(u.items[3]); return a.kind === 'lit' && a.litType === 'int' && /^0*255$/.test(a.text); })();
+    return !u.isColor && VECTOR_SIZE[t.name] === u.items.length && u.items.every(isZeroNum);
+  }
+  if (u.kind !== 'lit') return false;
+  switch (t.name) {
+    case 'bitset': return u.litType === 'bitset' && /^0+[a-z]?$/i.test(u.text);
+    case 'string': return u.litType === 'string' && u.text === '""';
+    case 'int': return u.litType === 'int' && /^0+$/.test(u.text);
+    case 'real': return (u.litType === 'real' || u.litType === 'int') && /^0*\.?0*f?$/i.test(u.text) && /0/.test(u.text);
+    case 'bool': return u.litType === 'bool' && u.text === 'false';
+  }
+  return false;
 }
 
 // the direct child expressions of an expression
@@ -536,7 +685,13 @@ export function simplifyEdits(text: string, classes: ClassDecl[], res: CheckResu
   };
   const edits: Edit[] = [];
   const root = (e: Expr | undefined) => { if (!e) return; const r = rw(e); if (r !== undefined && r !== src(e)) edits.push({ start: e.start, end: e.end, text: r }); };
+  let loopDepth = 0;
   const stmt = (s: Stmt) => {
+    if (s.kind === 'local' && o.defaultInits && loopDepth === 0) {
+      // the declaration already gives the default value ('var string s = "";' -> 'var string s;'). Not inside loops: a
+      // declaration there is not documented to reset the variable on every pass.
+      for (const d of s.decls) if (d.init && isDefaultValue(d.type, d.init)) edits.push({ start: d.nameRange.end, end: d.init.end, text: '' });
+    }
     if (s.kind === 'return' && s.value && o.returnParens && s.value.kind === 'paren') {
       const inner = unparen(s.value);
       const t = out(inner);
@@ -548,12 +703,40 @@ export function simplifyEdits(text: string, classes: ClassDecl[], res: CheckResu
     else stmtExprs(s).forEach(root);
     switch (s.kind) {
       case 'if': s.branches.forEach(b => b.body.forEach(stmt)); s.elseBody?.forEach(stmt); break;
-      case 'for': case 'while': case 'repeat': case 'iterloop': case 'block': s.body.forEach(stmt); break;
+      case 'for': case 'while': case 'repeat': case 'iterloop': loopDepth++; s.body.forEach(stmt); loopDepth--; break;
+      case 'block': s.body.forEach(stmt); break;
       case 'switch': s.cases.forEach(c => c.body.forEach(stmt)); break;
     }
   };
-  const cls = (c: ClassDecl) => c.members.forEach(m => { if (m.kind === 'var') root(m.init); else if (m.kind === 'proc') m.body.forEach(stmt); else cls(m); });
+  // constructor: the leading statements that assign a literal to a member are its "init block"; those that give an own
+  // (non-static) member of this class its default value are removed (the statement with its line, if alone on it)
+  const ctorDefaults = (c: ClassDecl, p: ProcDecl) => {
+    const own = new Map<string, VarDecl>();
+    for (const m of c.members) if (m.kind === 'var' && !m.mods.isStatic && !m.isConst) own.set(m.name, m);
+    const block: { s: Stmt; name: string; value: Expr }[] = [];
+    for (const s of p.body) {
+      if (s.kind !== 'expr' || s.expr.kind !== 'assign' || s.expr.op !== '=' || s.expr.target.kind !== 'name' || !['lit', 'vector'].includes(unparen(s.expr.value).kind)) break;
+      block.push({ s, name: s.expr.target.name, value: s.expr.value });
+    }
+    const count = new Map<string, number>();
+    block.forEach(b => count.set(b.name, (count.get(b.name) ?? 0) + 1));
+    for (const b of block) {
+      const v = own.get(b.name);
+      if (!v || v.init || count.get(b.name)! > 1 || !isDefaultValue(v.type, b.value)) continue;
+      // the statement's line, if it holds only this statement (no comment, no other code)
+      const ls = text.lastIndexOf('\n', b.s.start - 1) + 1;
+      let le = text.indexOf('\n', b.s.end); if (le < 0) le = text.length;
+      const before = text.slice(ls, b.s.start), after = text.slice(b.s.end, le);
+      if (/^[ \t]*$/.test(before) && /^[ \t]*;?[ \t]*\r?$/.test(after)) edits.push({ start: ls, end: Math.min(le + 1, text.length), text: '' });
+    }
+  };
+  const cls = (c: ClassDecl) => c.members.forEach(m => {
+    if (m.kind === 'var') root(m.init);
+    else if (m.kind === 'proc') { if (o.constructorDefaults && m.procKind === 'constructor') ctorDefaults(c, m); m.body.forEach(stmt); }
+    else cls(m);
+  });
   classes.forEach(cls);
+  if (o.emptyStringsInComments && o.stringFunctions) edits.push(...commentEmptyEdits(text, lex(text).comments, o.stringFunctions));
   edits.sort((a, b) => a.start - b.start);
   const clean: Edit[] = [];
   for (const e of edits) if (!clean.length || clean[clean.length - 1].end <= e.start) clean.push(e);

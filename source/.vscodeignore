@@ -1,0 +1,10 @@
+src/**
+test/**
+tools/**
+node_modules/**
+tsconfig.json
+*.vsix
+data/exe_names_raw.json
+dist/**
+!dist/client.js
+!dist/server.js

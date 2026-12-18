@@ -84,7 +84,7 @@ export interface Learner {
   ret(branch: Branch, src: NativeSrc, ty: Ty): void;
 }
 
-export interface CheckResult { diags: Diag[]; refs: SymRef[]; file?: SourceFile; sites: MemberSite[]; procs: ProcScope[]; emptyStr?: { start: number; end: number }[]; }
+export interface CheckResult { diags: Diag[]; refs: SymRef[]; file?: SourceFile; sites: MemberSite[]; procs: ProcScope[]; emptyStr?: { start: number; end: number }[]; emptyMiss?: { start: number; end: number; ty: string }[]; }
 // emptyStr: 'x == ""' / 'x != ""' / 'x = ""' nodes whose other side is a string (for the format rewrite to IsEmpty() / Empty())
 
 export class Program {
@@ -250,6 +250,17 @@ export class Program {
     this.nativeNameSets.set(branch, s);
     return s;
   }
+  // names of functions that return string everywhere they are declared (script procs of all files and engine methods
+  // seen in the scripts); a name that also returns something else somewhere is left out. Used to read code in comments.
+  stringFunctionNames(): Set<string> {
+    const str = new Set<string>(), other = new Set<string>();
+    const add = (n: string, isStr: boolean) => (isStr ? str : other).add(n);
+    const walk = (c: ClassDecl) => { for (const m of c.members) { if (m.kind === 'proc' && m.procKind === 'proc') add(m.name, !!m.ret && m.ret.name === 'string' && !m.ret.isArray && m.ret.ptr === 0); else if (m.kind === 'class') walk(m); } };
+    for (const f of this.files.values()) f.ast.classes.forEach(walk);
+    for (const cb of Object.values(this.catalog.branches)) for (const c of Object.values(cb.classes)) for (const [n, m] of Object.entries(c.members)) if (m.kind === 'method' && m.ret) add(n, m.ret === 'string');
+    for (const n of other) str.delete(n);
+    return str;
+  }
   isNativeClassName(branch: Branch, name: string): boolean {
     if (this.catClass(branch, name)) return true;
     const ns = this.nativeNames(branch);
@@ -262,7 +273,7 @@ export class Program {
     if (!f) return { diags: [], refs: [], sites: [], procs: [] };
     const c = new Checker(this, f, opts);
     c.run();
-    return { diags: c.diags, refs: c.refs, file: f, sites: c.sites, procs: c.procScopes, emptyStr: c.emptyStr };
+    return { diags: c.diags, refs: c.refs, file: f, sites: c.sites, procs: c.procScopes, emptyStr: c.emptyStr, emptyMiss: c.emptyMiss };
   }
 }
 
@@ -321,6 +332,7 @@ export class Checker {
   refs: SymRef[] = [];
   sites: MemberSite[] = [];
   emptyStr: { start: number; end: number }[] = [];
+  emptyMiss: { start: number; end: number; ty: string }[] = [];
   procScopes: ProcScope[] = [];
   curProcScope?: ProcScope;
   ix: BranchIndex;
@@ -387,6 +399,7 @@ export class Checker {
       this.ctx = { cls: ci, isStatic: m.mods.isStatic, loop: 0, sw: 0 };
       if (m.kind === 'var') {
         const t = this.typeOf(m.type, ci);
+        if (m.init && m.type.prefix.startsWith('array')) this.d(m.init, `An array can't be initialised in its declaration (compiler: "initialisation of array '' not allowed")`, 'error', undefined, 'arrayinit');
         if (m.init) { this.scope = undefined; const it = this.expr(m.init); this.assignable(t, it, m.init, `initialize '${m.name}'`); }
         else if (m.isConst) this.d(m.nameRange, `Constant '${m.name}' needs a value`);
       } else this.checkProc(ci, m);
@@ -500,6 +513,7 @@ export class Checker {
           sc.vars.set(d.name, loc);
           this.curProcScope?.locals.push({ decl: d, ty: t, start: d.start });
           this.refs.push({ start: d.nameRange.start, end: d.nameRange.end, def: { kind: 'local', decl: d, ty: t, file: this.f.uri }, ty: t });
+          if (d.init && d.type.prefix.startsWith('array')) this.d(d.init, `An array can't be initialised in its declaration (compiler: "initialisation of array '' not allowed"); assign it in a separate statement`, 'error', undefined, 'arrayinit');
           if (d.init) {
             const before = loc.read;
             const it = this.expr(d.init, t);
@@ -753,6 +767,7 @@ export class Checker {
           if (ot.n === 'CObjList') return { k: 'class', n: 'CObjHndl', native: true };
           if (ot.n === 'CPropDB' || ot.n === 'CPropDB.CNode') return { k: 'class', n: 'CPropDB.CNode', native: true };
           if (ot.n === 'CObjQuery') return UNKNOWN;
+          if (ot.n === 'CAiObjWrapList') return { k: 'class', n: 'CAiObjWrap', native: true };   // op_Index: ref CAiObjWrap (AI binding table)
           return UNKNOWN;
         }
         if (ot.k === 'prim' && ot.n === 'string') return T_CHAR;
@@ -790,7 +805,7 @@ export class Checker {
         const vt = this.expr(e.value, tt);
         this.lvalue(e.target);
         if (e.op === '=') this.assignable(tt, vt, e.value, 'assign');
-        if (e.op === '=' && isEmptyLit(e.value) && isStr(tt)) this.emptyStr.push({ start: e.start, end: e.end });
+        if (e.op === '=' && isEmptyLit(e.value) && isStrLike(tt)) this.emptyStr.push({ start: e.start, end: e.end });
         else this.binaryTypes(e.op.slice(0, -1), tt, vt, e);
         return tt;
       }
@@ -1002,7 +1017,8 @@ export class Checker {
     const logic = e.op === '&&' || e.op === '||';
     const lt = this.expr(e.left, logic ? T_BOOL : undefined);
     const rt = this.expr(e.right, logic ? T_BOOL : isUnknown(lt) || lt.k === 'class' ? undefined : lt);
-    if ((e.op === '==' || e.op === '!=') && (isEmptyLit(e.left) && isStr(rt) || isEmptyLit(e.right) && isStr(lt))) this.emptyStr.push({ start: e.start, end: e.end });
+    if ((e.op === '==' || e.op === '!=') && (isEmptyLit(e.left) && isStrLike(rt) || isEmptyLit(e.right) && isStrLike(lt))) this.emptyStr.push({ start: e.start, end: e.end });
+    else if ((e.op === '==' || e.op === '!=') && (isEmptyLit(e.left) || isEmptyLit(e.right))) this.emptyMiss.push({ start: e.start, end: e.end, ty: tyStr(isEmptyLit(e.left) ? rt : lt) });
     if (lt.k === 'unknown' && lt.src && !isUnknown(rt) && ['==', '!=', '<', '>', '<=', '>='].includes(e.op)) this.prog.learner?.ret(this.branch, lt.src, rt);
     return this.binaryTypes(e.op, lt, rt, e);
   }
@@ -1159,3 +1175,5 @@ function typeCodes(t: TypeRef): string[] {
 function isEmptyLit(e: Expr): boolean { while (e.kind === 'paren') e = e.inner; return e.kind === 'lit' && e.litType === 'string' && e.text === '""'; }
 // a real string (not a guessed / unknown type)
 function isStr(t: Ty): boolean { return t.k === 'prim' && t.n === 'string' && !isSoft(t); }
+// for the '== ""' -> IsEmpty() hint: soft strings count too (natives seen only a few times, e.g. GetAttrib)
+function isStrLike(t: Ty): boolean { return t.k === 'prim' && t.n === 'string'; }

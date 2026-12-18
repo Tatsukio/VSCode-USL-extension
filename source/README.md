@@ -8,7 +8,7 @@ Language support for ParaWorld's script language USL (`.usl`): the game scripts 
 |---|---|
 | **Syntax highlighting** | keywords, types, `m_` members, `p_` parameters, constants, numbers (`1.0f`, `010b`, `0FFh`), strings with `%1` |
 | **Completion (IntelliSense)** | locals, parameters, members of the class and its bases, after `.` / `^.` the members of the expression's type (script classes, engine classes, `int`, `string`, `vec3`, arrays …), types after `var` / `new` / `cast<`, keywords, snippets |
-| **Hover** | declaration of variables, members, procedures (all overloads) and engine members, with the `//` comment above a declaration; the AI engine classes with their real parameter names and a description (see *AI engine functions*) |
+| **Hover** | declaration of variables, members, procedures (all overloads) and engine members, with the `//` comment above a declaration; the AI engine classes with their real parameter names and a description (see *AI engine functions*); the 513 int constants of the engine classes with their value and a description (`data/engine_constants.json`) |
 | **Signature help** | parameters of script procedures and engine methods while typing a call |
 | **Go to definition / Find references** | classes, members, procedures, locals, across the workspace |
 | **Rename** | `F2` or `Ctrl+R Ctrl+R` (as in Visual Studio): classes, members, procedures (with their overrides and overloads), parameters and local variables, in every workspace file. See below. |
@@ -188,9 +188,13 @@ A class is only visible in its own set. `usl.scriptBranch` can force a set for f
 | `usl.format.alignMembers` | `true` | align the names of member declarations (see *Format*) |
 | `usl.format.operatorSpaces` | `true` | a space before and after binary and assignment operators (see *Format*) |
 | `usl.format.keywordSpaces` | `around` | spaces at `if (` `) then` `for (` `) cond (` `) iter (` `) do` …; `outside` / `off` |
+| `usl.format.commaSpaces` | `true` | `F(a,b)` → `F(a, b)` in parameter lists and call arguments |
 | `usl.format.simplify.returnParens` | `true` | `return (x)` → `return x` |
 | `usl.format.simplify.boolCompares` | `true` | `x == true` → `x`, `x == false` → `!x` |
 | `usl.format.simplify.emptyStrings` | `true` | `s == ""` → `s.IsEmpty()`, `s = "";` → `s.Empty();` |
+| `usl.format.simplify.emptyStringsInComments` | `true` | the same in commented-out code (string names / string functions only) |
+| `usl.format.simplify.defaultInits` | `true` | `var string s = "";` → `var string s;` (also `int` 0, `real` 0.0, `bool` false) |
+| `usl.format.simplify.constructorDefaults` | `true` | lines like `m_iCount = 0;` at the start of a constructor are removed |
 | `usl.format.innerSpaces` | `keep` | `keep`: only indentation and line ends change · `collapse`: also several spaces between code become one |
 | `usl.typeChecks` | `true` | type errors |
 | `usl.unusedVariables` | `true` | unused locals (and hidden variables) |
@@ -269,13 +273,25 @@ above; it asks first):
 - **Spaces around block keywords** (`usl.format.keywordSpaces`, default `around`): `if(x)then` → `if (x) then`,
   `for(i = 0)cond(i < iC)iter(i++)do` → `for (i = 0) cond (i < iC) iter (i++) do`, also `elseif`, `while`, `until`,
   `switch`, `case` and `return (`. `outside`: only between `)` and the keyword after it (`if(x) then`). `off`: unchanged.
+- **Spaces after commas** (`usl.format.commaSpaces`, default on): `proc void F(int a,int b)` → `proc void F(int a, int b)`,
+  `F(1,2)` → `F(1, 2)`. Only commas directly inside `(…)`; `var int a,b;`, `{1,2,3}` and a comma at the end of a line
+  are not changed.
 - With `usl.format.innerSpaces = collapse`, several spaces / tabs between two parts of code become one space.
 - **Simplify** (changes code, each with its own setting, all on by default):
   - `usl.format.simplify.returnParens`: `return (true);` → `return true;`;
   - `usl.format.simplify.boolCompares`: `x == true` / `x != false` → `x`, `x == false` / `x != true` → `!x`
     (`!(a < b)` when the operand is not a simple name or call), `!(x == false)` → `x`;
   - `usl.format.simplify.emptyStrings`: `s == ""` → `s.IsEmpty()`, `s != ""` → `!s.IsEmpty()`, the statement `s = "";` →
-    `s.Empty();`. Only for real `string` values (not `CFourCC` or unknown types).
+    `s.Empty();`. Only for `string` values (not `CFourCC` or unknown types);
+  - `usl.format.simplify.emptyStringsInComments`: the same in commented-out code. A comment has no types, so only when
+    the other side ends in a name with a string prefix (`sName`, `m_sName`, `p_rsText`, `asList[i]`) or a call of a
+    function that returns `string` wherever it is declared;
+  - `usl.format.simplify.defaultInits`: `var string s = "";` → `var string s;`, the same for `int` `0`, `real` `0.0` /
+    `0.0f`, `bool` `false`, `bitset` `0b`, `vec2` / `vec3` / `vec4` with all `0`, `point` `{0,0}`, `rect` `{0,0,0,0}` and
+    `color` `{{0,0,0,255}}`. Not for declarations inside loops, pointers, arrays or class types;
+  - `usl.format.simplify.constructorDefaults`: at the start of a constructor, a line `m_sName = "";` / `m_iCount = 0;` /
+    `m_fTime = 0.0;` / `m_bDone = false;` is removed when the member belongs to the same class, has no value in its
+    declaration, is not assigned twice there and the line holds nothing else (no comment).
 
   Nested cases are done in one step: `(sName == "") == false` → `!sName.IsEmpty()`. A file is only simplified if it
   still parses afterwards.
@@ -326,3 +342,28 @@ npm install
 npm run build
 USL_LIB=<game>/Data/Base/Scripts node dist/gen-catalog.js <mod folder> data/natives.json
 ```
+
+## Tested
+
+**0.4.0** (MIRAGE `master` `6abc1c23`, with the game's Base scripts used for the tests):
+
+- **Load order:** with a workspace of `Data` (`Base`, `MIRAGE`, `Paragames`, …) the reported
+  `Unknown type 'CSequenceCameraModule'` and the `CGameCameraModule` duplicate are gone. MIRAGE: `Game.ini` 93 files,
+  `Server.ini` 119, `Ai.ini` 94, `Leveleditor.ini` 104 (1 listed file, `debug/DbgMenuChPe.usl`, doesn't exist). Same
+  result with the MIRAGE repository + `usl.gameScriptFolders`.
+- **Remove unused variables (all files):** 983 variables in 194 files; errors before and after the same.
+- **Format (all files):** 378 files, 0 skipped; code tokens unchanged; a second run changes nothing; encoding (bytes
+  above 127) and line endings unchanged.
+
+**Earlier versions:**
+
+- **Parser:** all 383 `.usl` files of MIRAGE `master` `b320f9bb` and the 84 game files used for the test: 0 syntax
+  errors; every `endproc` / `endclass` matched.
+- **Checker on MIRAGE** (with the game scripts folder): 6 errors, all real:
+  - `CKeyHandler.AddWindowKT` doesn't exist (4×);
+  - the class `DbgMenuChPe` is not in any script (2×).
+- **Warnings it finds in MIRAGE:** 1237 unused locals, 23 statements without effect (`==` instead of `=`), 6 blocks
+  of unreachable code, 5 `if(false)`, 1 loop that ends in its first pass, and others.
+- **Speed:** indexing 460 files takes about 1.5 s. Re-checking the 17,000-line `FightingObj.usl` after an edit takes
+  about 150 ms.
+
