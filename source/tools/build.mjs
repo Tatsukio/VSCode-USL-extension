@@ -6,5 +6,10 @@ await esbuild.build({ ...common, entryPoints: ['test/check-corpus.ts'], outfile:
 await esbuild.build({ ...common, entryPoints: ['test/mods-test.ts'], outfile: 'dist/mods-test.js' });
 await esbuild.build({ ...common, entryPoints: ['test/fixes-test.ts'], outfile: 'dist/fixes-test.js' });
 await esbuild.build({ ...common, entryPoints: ['test/simplify-test.ts'], outfile: 'dist/simplify-test.js' });
+await esbuild.build({ ...common, entryPoints: ['test/dump-diags.ts'], outfile: 'dist/dump-diags.js' });
 await esbuild.build({ ...common, entryPoints: ['tools/gen-catalog.ts'], outfile: 'dist/gen-catalog.js' });
+await esbuild.build({ ...common, entryPoints: ['test/fmt-file.ts'], outfile: 'dist/fmt-file.js' });
+await esbuild.build({ ...common, entryPoints: ['test/simp-files.ts'], outfile: 'dist/simp-files.js' });
+await esbuild.build({ ...common, entryPoints: ['test/empty-audit.ts'], outfile: 'dist/empty-audit.js' });
+await esbuild.build({ ...common, entryPoints: ['test/comment-audit.ts'], outfile: 'dist/comment-audit.js' });
 console.log('built');

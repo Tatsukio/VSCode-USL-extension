@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.8.0 (2026-12-16)
+
+- **Default values of more types** (`usl.format.simplify.defaultInits` / `constructorDefaults`): `bitset` `0b`,
+  `vec2` / `vec3` / `vec4` with all `0` (`{0.0,0.0,0.0}`), `point` `{0,0}`, `rect` `{0,0,0,0}`, `color` `{{0,0,0,255}}`.
+- **Empty strings in commented-out code** (`usl.format.simplify.emptyStringsInComments`): `//if(sName=="")` →
+  `//if(sName.IsEmpty())`, `/* sTmp=""; */` → `/* sTmp.Empty(); */`. Without types, only for string-prefixed names and
+  functions that return `string` everywhere.
+- **More empty strings in code:** elements of `CAiObjWrapList` (`m_xFighters[i].GetAttribValue("x") == ""`) are typed
+  as `CAiObjWrap` now (op_Index of the AI binding table).
+- **`iterloop (`**: a space between `iterloop` and its parenthesis (`usl.format.keywordSpaces`).
+- **Engine constants:** hover and completion show the value and a description for all 513 int constants of the engine
+  classes (`CSubscriptionMgr.CT_ObjAttribs`, `CInputController.MT_MouseMove` …), also those the scripts never use.
+- On MIRAGE `085cdaa4`: 1260 initial values (53 more), 221 constructor lines (13 more), 8 empty strings in code (4 more),
+  39 in comments; no new errors, a second Format changes nothing.
+
+## 0.7.0 (2026-12-13)
+
+- **Spaces after commas** (`usl.format.commaSpaces`): `proc void F(int a,int b)` becomes `proc void F(int a, int b)`,
+  `F(1,2)` becomes `F(1, 2)`. Only commas directly inside parentheses and followed by code on the same line.
+- **Default initial values removed** (`usl.format.simplify.defaultInits`): `var string s = "";`, `var int i = 0;`,
+  `var real f = 0.0;`, `var bool b = false;` lose the value. Not inside loops.
+- **Constructor defaults removed** (`usl.format.simplify.constructorDefaults`): the lines at the start of a constructor
+  that give a `string` / `int` / `real` / `bool` member of the class its default value.
+- **More empty strings:** `== ""`, `!= ""` and `= ""` are also rewritten when the string comes from an engine function the
+  scripts use only a few times (`GetAttrib(...)`, `GetDedicatedAutoConnect()`), and for array elements (`asQuote[0] = ""`).
+- On the MIRAGE scripts (311 files): 20523 comma spaces in 276 files, 1207 initial values, 208 constructor lines, 4 more
+  empty strings; no new errors and a second Format changes nothing.
+
 ## 0.6.0 (2026-11-28)
 
 Format (Format Document, and **USL: Format all scripts**) does more. Every new step has its own setting and can be switched off.

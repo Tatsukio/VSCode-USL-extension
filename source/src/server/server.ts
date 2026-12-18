@@ -12,6 +12,7 @@ import { Program, CheckOptions, DEFAULT_OPTIONS, CheckResult, ClassInfo, CatMemb
 import { ProcDecl, VarDecl, Param, ClassDecl } from '../core/ast';
 import { Ty, tyStr, PRIM_NAMES } from '../core/types';
 import { KEYWORDS } from '../core/lexer';
+import { EngineConsts, mergeEngineConstants, findEngineConst, engineConstDoc } from '../core/engineConsts';
 import { computeAllLoadOrders, findDataDir, LoadOrder } from '../core/mods';
 import { applyEdits, diffEdit, Edit, formatEdits, mapBack, simplifyEdits, unusedVariableEdits } from '../core/fixes';
 import { parse } from '../core/parser';
@@ -21,6 +22,8 @@ const connection = createConnection(ProposedFeatures.all);
 const documents = new TextDocuments(TextDocument);
 
 const natives = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'natives.json'), 'utf8')) as { catalog: Catalog; exe: Record<string, string[]> };
+const engineConsts = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'engine_constants.json'), 'utf8')) as EngineConsts;
+mergeEngineConstants(natives.catalog, engineConsts);
 const prog = new Program(natives.catalog, natives.exe);
 // AI engine classes: signatures (with parameter names) and descriptions from PWServer.exe (data/ai_engine.json)
 interface AiSig { static: boolean; ret: string; params: [string, string][]; }
@@ -35,8 +38,8 @@ function aiMember(cls: string, name: string): { cls: string; m: AiMember } | und
 const aiSigText = (cls: string, name: string, s: AiSig) => `${s.static ? 'static ' : ''}${s.ret} ${cls}.${name}(${s.params.map(([n, t]) => `${t} ${n}`).join(', ')})`;
 const AI_SRC = '*Engine member: signature and description from PWServer.exe ("(exe)": behaviour read from the code)*';
 
-interface Settings extends CheckOptions { gameScriptFolders: string[]; modLoadOrder: boolean; mods: string[]; unusedCalls: 'keep' | 'remove'; innerSpaces: 'keep' | 'collapse'; alignMembers: boolean; operatorSpaces: boolean; keywordSpaces: 'around' | 'outside' | 'off'; returnParens: boolean; boolCompares: boolean; emptyStrings: boolean; }
-let settings: Settings = { ...DEFAULT_OPTIONS, gameScriptFolders: [], modLoadOrder: true, mods: [], unusedCalls: 'keep', innerSpaces: 'keep', alignMembers: true, operatorSpaces: true, keywordSpaces: 'around', returnParens: true, boolCompares: true, emptyStrings: true };
+interface Settings extends CheckOptions { gameScriptFolders: string[]; modLoadOrder: boolean; mods: string[]; unusedCalls: 'keep' | 'remove'; innerSpaces: 'keep' | 'collapse'; alignMembers: boolean; operatorSpaces: boolean; keywordSpaces: 'around' | 'outside' | 'off'; returnParens: boolean; boolCompares: boolean; emptyStrings: boolean; commaSpaces: boolean; defaultInits: boolean; constructorDefaults: boolean; emptyStringsInComments: boolean; }
+let settings: Settings = { ...DEFAULT_OPTIONS, gameScriptFolders: [], modLoadOrder: true, mods: [], unusedCalls: 'keep', innerSpaces: 'keep', alignMembers: true, operatorSpaces: true, keywordSpaces: 'around', returnParens: true, boolCompares: true, emptyStrings: true, commaSpaces: true, defaultInits: true, constructorDefaults: true, emptyStringsInComments: true };
 let loadOrder: LoadOrder | undefined;
 let workspaceFolders: string[] = [];
 const cache = new Map<string, { version: number; res: CheckResult }>();
@@ -92,6 +95,10 @@ async function loadSettings() {
       returnParens: c?.format?.simplify?.returnParens ?? true,
       boolCompares: c?.format?.simplify?.boolCompares ?? true,
       emptyStrings: c?.format?.simplify?.emptyStrings ?? true,
+      commaSpaces: c?.format?.commaSpaces ?? true,
+      defaultInits: c?.format?.simplify?.defaultInits ?? true,
+      constructorDefaults: c?.format?.simplify?.constructorDefaults ?? true,
+      emptyStringsInComments: c?.format?.simplify?.emptyStringsInComments ?? true,
     };
   } catch { /* client without configuration support */ }
 }
@@ -321,7 +328,9 @@ connection.onHover(p => {
     case 'local': code = d.decl.kind === 'param' ? varSig(d.decl) : `(local) ${varSig(d.decl)}`; break;
     case 'native':
       { const a = d.member ? aiMember(d.cls, d.member) : undefined;
-        if (a) { code = a.m.sigs.map(s => aiSigText(a.cls, d.member!, s)).join('\n'); doc2 = `${a.m.doc}\n\n${AI_SRC}` + (d.info ? ` · used ${d.info.n}× in the scripts` : ''); }
+        const ec = d.member ? findEngineConst(engineConsts, d.cls, d.member) : undefined;
+        if (ec) { const x = engineConstDoc(ec.cls, d.member!, ec.c); code = x.code; doc2 = x.doc; }
+        else if (a) { code = a.m.sigs.map(s => aiSigText(a.cls, d.member!, s)).join('\n'); doc2 = `${a.m.doc}\n\n${AI_SRC}` + (d.info ? ` · used ${d.info.n}× in the scripts` : ''); }
         else if (d.member && d.info) { code = nativeSig(d.cls, d.member, d.info).join('\n'); doc2 = `Engine member (from how the scripts use it: ${d.info.n}×)`; }
         else { code = `class ${d.cls}`; doc2 = aiEngine.classes[d.cls]?.doc || 'Engine class'; } }
       break;
@@ -544,7 +553,9 @@ function nativeItems(cls: string, branch: Branch, staticOnly: boolean): Completi
     const call = m.kind === 'method';
     const hasArgs = m.arities.some(a => a > 0);
     const a = aiMember(cls, n);
-    items.push({ label: n, kind: call ? CompletionItemKind.Method : /^[A-Z0-9_]+$/.test(n) ? CompletionItemKind.Constant : CompletionItemKind.Field, detail: a ? a.m.sigs.map(s => aiSigText(a.cls, n, s)).join('\n') : nativeSig(cls, n, m).join('\n'), documentation: a ? { kind: MarkupKind.Markdown, value: `${a.m.doc}\n\n*used ${m.n}× in the scripts*` } : `Engine member, used ${m.n}× in the scripts`, insertText: call ? (hasArgs ? `${n}($1)` : `${n}()`) : n, insertTextFormat: InsertTextFormat.Snippet, sortText: String(1e6 - Math.min(m.n, 999999)).padStart(7, '0') + n });
+    const ecf = call ? undefined : engineConsts.classes[cls]?.[n] ? { cls, c: engineConsts.classes[cls][n] } : undefined;
+    const ec = ecf ? { x: engineConstDoc(ecf.cls, n, ecf.c) } : undefined;
+    items.push({ label: n, kind: call ? CompletionItemKind.Method : ec || /^[A-Z0-9_]+$/.test(n) ? CompletionItemKind.Constant : CompletionItemKind.Field, detail: ec ? ec.x.code : a ? a.m.sigs.map(s => aiSigText(a.cls, n, s)).join('\n') : nativeSig(cls, n, m).join('\n'), documentation: ec ? { kind: MarkupKind.Markdown, value: ec.x.doc } : a ? { kind: MarkupKind.Markdown, value: `${a.m.doc}\n\n*used ${m.n}× in the scripts*` } : `Engine member, used ${m.n}× in the scripts`, insertText: call ? (hasArgs ? `${n}($1)` : `${n}()`) : n, insertTextFormat: InsertTextFormat.Snippet, sortText: String(1e6 - Math.min(m.n, 999999)).padStart(7, '0') + n });
   }
   // AI engine members the scripts never use (known from the exe)
   const seenN = new Set(items.map(i => i.label));
@@ -694,14 +705,14 @@ connection.onCodeAction(p => {
 // Format = simplify (changes code: return parens, true / false and "" comparisons) + layout (spaces only)
 function formatText(uri: string, text: string, indent: string, tabSize: number): { edits: Edit[]; skipped?: string } {
   let text1 = text;
-  if (settings.returnParens || settings.boolCompares || settings.emptyStrings) {
+  if (settings.returnParens || settings.boolCompares || settings.emptyStrings || settings.defaultInits || settings.constructorDefaults || settings.emptyStringsInComments) {
     const f = prog.files.get(uri);
     if (f) {
       const p = f.path; const orig = f.text;
       try {
         if (orig !== text) prog.setFile(uri, p, text, settings.scriptBranch);
         const res = prog.check(uri, settings);
-        const simp = simplifyEdits(text, res.file!.ast.classes, res, { returnParens: settings.returnParens, boolCompares: settings.boolCompares, emptyStrings: settings.emptyStrings });
+        const simp = simplifyEdits(text, res.file!.ast.classes, res, { returnParens: settings.returnParens, boolCompares: settings.boolCompares, emptyStrings: settings.emptyStrings, defaultInits: settings.defaultInits, constructorDefaults: settings.constructorDefaults, emptyStringsInComments: settings.emptyStrings && settings.emptyStringsInComments, stringFunctions: settings.emptyStrings && settings.emptyStringsInComments ? prog.stringFunctionNames() : undefined });
         if (simp.length) {
           const t1 = applyEdits(text, simp);
           if (parse(t1).errors.length <= res.file!.ast.errors.length) text1 = t1;   // never make a file worse
@@ -711,7 +722,7 @@ function formatText(uri: string, text: string, indent: string, tabSize: number):
       finally { if (orig !== text) prog.setFile(uri, p, orig, settings.scriptBranch); }
     }
   }
-  const r = formatEdits(text1, { indent, innerSpaces: settings.innerSpaces, tabSize, alignMembers: settings.alignMembers, operatorSpaces: settings.operatorSpaces, keywordSpaces: settings.keywordSpaces });
+  const r = formatEdits(text1, { indent, innerSpaces: settings.innerSpaces, tabSize, alignMembers: settings.alignMembers, operatorSpaces: settings.operatorSpaces, keywordSpaces: settings.keywordSpaces, commaSpaces: settings.commaSpaces });
   if (r.skipped) return { edits: [], skipped: r.skipped };
   if (text1 === text) return { edits: r.edits };
   return { edits: diffEdit(text, applyEdits(text1, r.edits)) };
