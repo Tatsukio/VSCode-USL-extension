@@ -238,7 +238,7 @@ export function mapBack(base: Edit[], later: Edit[]): Edit[] {
 
 // ------------------------------------------------------------ formatting
 
-export interface FormatOptions { indent: string; innerSpaces: 'keep' | 'collapse'; tabSize?: number; alignMembers?: boolean; operatorSpaces?: boolean; keywordSpaces?: 'around' | 'outside' | 'off'; commaSpaces?: boolean; iterloopSpace?: boolean; }
+export interface FormatOptions { indent: string; innerSpaces: 'keep' | 'collapse'; tabSize?: number; alignMembers?: boolean; operatorSpaces?: boolean; keywordSpaces?: 'around' | 'outside' | 'off'; commaSpaces?: boolean; iterloopSpace?: boolean; statementSpaces?: boolean; commentCode?: boolean; }
 export interface FormatResult { edits: Edit[]; skipped?: string; }
 
 const CLOSE_OF: Record<string, string[]> = Object.assign(Object.create(null), {
@@ -282,6 +282,179 @@ function operatorSpaceEdits(text: string, toks: Token[]): Edit[] {
   });
   const cls = (c: ClassDecl) => c.members.forEach(m => { if (m.kind === 'var') decl(m); else if (m.kind === 'proc') stmts(m.body); else cls(m); });
   ast.classes.forEach(cls);
+  return out;
+}
+
+// spaces that depend only on the tokens (also used for commented-out code):
+// - a block keyword and its parentheses: 'if(x)then' -> 'if (x) then', 'for(i = 0)cond(i < n)iter(i++)do' ->
+//   'for (i = 0) cond (i < n) iter (i++) do' ('outside': only between ')' and the keyword after it)
+// - commaSpaces: a space after ',' in parameter and argument lists ('F(a,b)' -> 'F(a, b)') and between the names of a
+//   declaration ('var int i,iC = 0;' -> 'var int i, iC = 0;') and in a colour '{{r,g,b,a}}', with a space inside the
+//   parentheses when the colour is the argument ('F( {{0, 255, 0, 255}} )'); not in a vector '{1,2,3}' or '[...]'
+// - statementSpaces: a space between two statements on one line ('var CGuid xGuid;xGuid.Generate();')
+// Only where the next token follows directly (same line, no space). 'have': offsets that already get a space.
+export function tokenSpaceEdits(toks: Token[], o: FormatOptions, have: Set<number> = new Set()): Edit[] {
+  const edits: Edit[] = [];
+  const add = (at: number) => { if (!have.has(at)) { have.add(at); edits.push({ start: at, end: at, text: ' ' }); } };
+  const kwMode = o.keywordSpaces ?? 'around';
+  if (kwMode !== 'off') {
+    const OPEN = new Set(['if', 'elseif', 'while', 'for', 'cond', 'iter', 'until', 'switch', 'case', 'return']);
+    if (o.iterloopSpace !== false) OPEN.add('iterloop');   // 'iterloop(xList, i) do' -> 'iterloop (xList, i) do' (MIRAGE master has none)
+    const AFTER = new Set(['then', 'do', 'cond', 'iter']);
+    for (let k = 0; k < toks.length; k++) {
+      const t = toks[k];
+      if (t.kind !== 'kw') continue;
+      const prev = toks[k - 1], next = toks[k + 1];
+      if (kwMode === 'around' && OPEN.has(t.text) && next && next.text === '(' && next.start === t.end) add(t.end);
+      if (AFTER.has(t.text) && prev && prev.text === ')' && prev.end === t.start) add(t.start);
+    }
+  }
+  if (o.commaSpaces === true) {
+    const stack: string[] = [];
+    const inColor = (st: string[]) => st.length >= 2 && st[st.length - 1] === '{' && st[st.length - 2] === '{';
+    let varStmt = false;   // inside 'var ...;' / 'const ...;' at bracket depth 0
+    for (let k = 0; k < toks.length; k++) {
+      const t = toks[k];
+      // 'procref<bool,int>': the type's own commas are left as they are (they are part of the aligned type column)
+      if (t.text === '<' && toks[k - 1]?.kind === 'kw' && toks[k - 1].text === 'procref') { stack.push('<'); continue; }
+      if (stack[stack.length - 1] === '<' && (t.text === '>' || t.text === '>>')) { stack.pop(); if (t.text === '>>' && stack[stack.length - 1] === '<') stack.pop(); continue; }
+      if (t.text === '(' || t.text === '[' || t.text === '{') stack.push(t.text);
+      else if (t.text === ')' || t.text === ']' || t.text === '}') stack.pop();
+      else if (!stack.length && t.kind === 'kw' && (t.text === 'var' || t.text === 'const')) varStmt = true;
+      else if (t.text === ';' || (t.kind === 'kw' && ['then', 'do', 'else', 'endif', 'endproc', 'proc'].includes(t.text))) { if (!stack.length) varStmt = false; }
+      else if (t.text === ',' && (stack[stack.length - 1] === '(' || (!stack.length && varStmt) || inColor(stack))) {
+        const next = toks[k + 1];
+        if (next && next.start === t.end) add(t.end);
+      }
+      // a colour '{{r,g,b,a}}' as argument: 'F({{0,255,0,255}})' -> 'F( {{0, 255, 0, 255}} )'
+      if (t.text === '(' && toks[k + 1]?.text === '{' && toks[k + 2]?.text === '{' && toks[k + 1].start === t.end && toks[k + 2].start === toks[k + 1].end) add(t.end);
+      if (t.text === ')' && toks[k - 1]?.text === '}' && toks[k - 2]?.text === '}' && toks[k - 1].end === t.start && toks[k - 2].end === toks[k - 1].start) add(t.start);
+    }
+  }
+  if (o.statementSpaces !== false) {
+    for (let k = 0; k + 1 < toks.length; k++) {
+      const t = toks[k], next = toks[k + 1];
+      if (t.text === ';' && next.start === t.end && next.kind !== 'eof' && next.text !== ';' && next.text !== ')') add(t.end);
+    }
+  }
+  return edits;
+}
+
+// '//' comments that hold code (commented-out statements): the content, its file offset, and the code tokens of it
+const CODE_START = new Set(['var', 'const', 'if', 'elseif', 'else', 'for', 'while', 'return', 'iterloop', 'switch', 'case', 'break', 'continue', 'endif', 'endfor', 'endwhile', 'enditerloop', 'endswitch', 'endcase', 'proc', 'export', 'static', 'delete', 'repeat', 'until', 'begin', 'end', 'constructor', 'destructor', 'endproc']);
+const CODE_END = new Set(['then', 'do', 'else', 'endif', 'endfor', 'endwhile', 'enditerloop', 'endproc', 'endcase', 'endswitch', 'endclass', 'endconstructor', 'enddestructor', 'endrepeat']);
+const DECL_START = new Set(['var', 'const', 'export', 'static', 'proc', 'constructor', 'destructor', 'new', 'class']);
+const KW_BEFORE_IDENT = new Set(['return', 'new', 'delete', 'case', 'var', 'const', 'proc', 'export', 'static', 'class', 'inherit', 'array', 'procref', 'ref', 'begin', 'end', 'then', 'do', 'else', 'repeat', 'super', 'this']);
+export interface CommentCode { start: number; content: string; toks: Token[] }
+// '//L ' (old log markers), '//' repeated ('//\t\t//KLog...') and leading blanks before commented-out code: skipped
+function skipCommentMarks(text: string, i: number, end: number): number {
+  for (;;) {
+    let j = i; while (j < end && (text[j] === ' ' || text[j] === '\t')) j++;
+    if (text.startsWith('//', j) && j + 2 <= end) { j += 2; while (j < end && text[j] === '/') j++; i = j; continue; }
+    if (text[j] === 'L' && j + 1 < end && (text[j + 1] === ' ' || text[j + 1] === '\t' || text[j + 1] === '/')) { i = j + 1; continue; }
+    return i;
+  }
+}
+// one line of a comment, if it holds code
+function commentLineCode(text: string, cs: number, ce: number): CommentCode | undefined {
+  cs = skipCommentMarks(text, cs, ce);
+  let content = text.slice(cs, ce).replace(/\r$/, '');
+  const lx = lex(content);
+  if (lx.errors.length) return undefined;
+  // a '//' note after the code: only the part before it
+  if (lx.comments.length) content = content.slice(0, lx.comments[0].start);
+  const toks = lx.tokens.filter(t => t.kind !== 'eof' && t.end <= content.length);
+  if (toks.length < 2) return undefined;
+  const first = toks[0], last = toks[toks.length - 1];
+  const codeLike = last.text === ';' || (last.kind === 'kw' && CODE_END.has(last.text)) || (first.kind === 'kw' && CODE_START.has(first.text));
+  if (!codeLike) return undefined;
+  // prose has words next to each other; code only in declarations ('var CFourCC xF', 'proc void F', 'new CX')
+  let ok = true; let stmtStart = 0;
+  for (let k = 1; k < toks.length && ok; k++) {
+    const t = toks[k], p = toks[k - 1];
+    if (p.text === ';') stmtStart = k;
+    if (t.kind !== 'ident') continue;
+    const st = toks[stmtStart];
+    if (p.kind === 'ident') ok = !!st && st.kind === 'kw' && DECL_START.has(st.text);   // 'var CFourCC xF'
+    else if (p.kind === 'kw') ok = KW_BEFORE_IDENT.has(p.text);                           // 'return x', not 'if possible'
+  }
+  if (!ok) return undefined;
+  return { start: cs, content, toks };
+}
+export function commentCodes(text: string, comments: { start: number; end: number }[]): CommentCode[] {
+  const out: CommentCode[] = [];
+  for (const c of comments) {
+    if (text.startsWith('//', c.start)) {
+      let cs = c.start + 2; while (cs < c.end && text[cs] === '/') cs++;
+      const cc = commentLineCode(text, cs, c.end); if (cc) out.push(cc);
+    } else if (text.startsWith('/*', c.start)) {
+      // block comment: every line on its own ('/*' and '*/' lines, and statements over several lines, are left alone)
+      const inEnd = text.startsWith('*/', c.end - 2) ? c.end - 2 : c.end;
+      let ls = c.start + 2;
+      while (ls < inEnd) {
+        let le = text.indexOf('\n', ls); if (le < 0 || le > inEnd) le = inEnd;
+        const cc = commentLineCode(text, ls, le); if (cc) out.push(cc);
+        ls = le + 1;
+      }
+    }
+  }
+  return out;
+}
+
+// the comment code as statements of a procedure, if it parses that way (alone, or as the head of an open block)
+const WRAP_PRE = 'class CCommentCode__ proc void Code__() ';
+function parseCommentCode(content: string): { text: string; off: number; ast: ReturnType<typeof parse> } | undefined {
+  const variants: [string, string][] = [['', ''], ['', ' endif;'], ['', ' endfor;'], ['', ' endwhile;'], ['', ' enditerloop;'], ['if (true) then ', ' endif;'], ['if (true) then ', ''], ['', ' endswitch;']];
+  for (const [pre, post] of variants) {
+    const text = WRAP_PRE + pre + content + post + ' endproc; endclass;';
+    const ast = parse(text);
+    if (!ast.errors.length) return { text, off: WRAP_PRE.length + pre.length, ast };
+  }
+  return undefined;
+}
+// edits of a wrapped comment, moved back into the file (only edits inside the comment's content)
+function mapCommentEdits(cc: CommentCode, off: number, edits: Edit[]): Edit[] {
+  const out: Edit[] = [];
+  for (const e of edits) if (e.start >= off && e.end <= off + cc.content.length) out.push({ start: e.start - off + cc.start, end: e.end - off + cc.start, text: e.text });
+  return out;
+}
+
+/** Spacing rules (operators, block keywords, commas, statements) for commented-out code in '//' comments. */
+export function commentCodeFormatEdits(text: string, comments: { start: number; end: number }[], o: FormatOptions): Edit[] {
+  const out: Edit[] = [];
+  for (const cc of commentCodes(text, comments)) {
+    const edits: Edit[] = [];
+    if (o.operatorSpaces !== false) {
+      const w = parseCommentCode(cc.content);
+      if (w) edits.push(...mapCommentEdits(cc, w.off, operatorSpaceEdits(w.text, lex(w.text).tokens.filter(t => t.kind !== 'eof'))));
+      else edits.push(...operatorSpaceTokens(cc.toks).map(e => ({ start: e.start + cc.start, end: e.end + cc.start, text: e.text })));
+    }
+    const have = new Set(edits.map(e => e.start));
+    for (const e of tokenSpaceEdits(cc.toks, o, new Set([...have].map(x => x - cc.start)))) out.push({ start: e.start + cc.start, end: e.end + cc.start, text: e.text });
+    out.push(...edits);
+  }
+  return out;
+}
+// operator spaces by tokens only (comment code that does not parse): operators that are always binary, and '+ - * / % < >
+// | &' between two operands ('a-1', not 'x = -1', 'cast<CObj>(p)' or 'array ^CObj')
+const BIN_ALWAYS = new Set(['==', '!=', '<=', '>=', '&&', '||', '+=', '-=', '*=', '/=', '|=', '&=', '=', '<<']);
+const BIN_MAYBE = new Set(['+', '-', '*', '/', '%', '<', '>', '|', '&']);
+function operatorSpaceTokens(toks: Token[]): Edit[] {
+  const out: Edit[] = []; const done = new Set<number>();
+  const opEnd = (t?: Token) => !!t && (t.kind === 'ident' || (t.kind === 'int' || t.kind === 'real' || t.kind === 'bits') || t.kind === 'string' || t.kind === 'char' || t.text === ')' || t.text === ']' || (t.kind === 'kw' && ['true', 'false', 'null', 'this'].includes(t.text)));
+  const opStart = (t?: Token) => !!t && (t.kind === 'ident' || (t.kind === 'int' || t.kind === 'real' || t.kind === 'bits') || t.kind === 'string' || t.kind === 'char' || t.text === '(' || t.text === '!' || (t.kind === 'kw' && ['true', 'false', 'null', 'this', 'new', 'cast', 'super'].includes(t.text)));
+  let angle = 0;   // inside cast<...> / procref<...>
+  for (let k = 0; k < toks.length; k++) {
+    const t = toks[k], prev = toks[k - 1], next = toks[k + 1];
+    if (t.kind !== 'op') continue;
+    if (t.text === '<' && prev && prev.kind === 'kw' && (prev.text === 'cast' || prev.text === 'procref')) { angle++; continue; }
+    if (angle && t.text === '>') { angle--; continue; }
+    if (angle) continue;
+    const bin = BIN_ALWAYS.has(t.text) || (BIN_MAYBE.has(t.text) && opEnd(prev) && opStart(next));
+    if (!bin) continue;
+    if (prev && prev.end === t.start && !done.has(t.start)) { done.add(t.start); out.push({ start: t.start, end: t.start, text: ' ' }); }
+    if (next && next.start === t.end && !done.has(t.end)) { done.add(t.end); out.push({ start: t.end, end: t.end, text: ' ' }); }
+  }
   return out;
 }
 
@@ -436,38 +609,9 @@ export function formatEdits(text: string, o: FormatOptions): FormatResult {
   }
   // a space before and after binary and assignment operators ('a=b+1' -> 'a = b + 1'), where there is none
   if (o.operatorSpaces !== false) edits.push(...operatorSpaceEdits(text, toks));
-  // a space between a block keyword and its parentheses: 'if(x)then' -> 'if (x) then', 'for(i = 0)cond(i < n)iter(i++)do' ->
-  // 'for (i = 0) cond (i < n) iter (i++) do' ('outside': only between ')' and the keyword after it)
-  const kwMode = o.keywordSpaces ?? 'around';
-  if (kwMode !== 'off') {
-    const OPEN = new Set(['if', 'elseif', 'while', 'for', 'cond', 'iter', 'until', 'switch', 'case', 'return']);
-    if (o.iterloopSpace !== false) OPEN.add('iterloop');   // 'iterloop(xList, i) do' -> 'iterloop (xList, i) do' (MIRAGE master has none)
-    const AFTER = new Set(['then', 'do', 'cond', 'iter']);
-    const have = new Set(edits.filter(e => e.start === e.end).map(e => e.start));
-    for (let k = 0; k < toks.length; k++) {
-      const t = toks[k];
-      if (t.kind !== 'kw') continue;
-      const prev = toks[k - 1], next = toks[k + 1];
-      if (kwMode === 'around' && OPEN.has(t.text) && next && next.text === '(' && next.start === t.end && !have.has(t.end)) { have.add(t.end); edits.push({ start: t.end, end: t.end, text: ' ' }); }
-      if (AFTER.has(t.text) && prev && prev.text === ')' && prev.end === t.start && !have.has(t.start)) { have.add(t.start); edits.push({ start: t.start, end: t.start, text: ' ' }); }
-    }
-  }
-  // a space after ',' in parameter and argument lists: 'proc void F(int a,int b)' / 'F(a,b)' -> 'F(a, b)'.
-  // Only commas directly inside '(...)' (not '{1,2,3}', '[...]' or 'var int a,b;'), and only if the next token is on
-  // the same line right after the comma. Off unless set (the MIRAGE master style has no spaces there).
-  if (o.commaSpaces === true) {
-    const have = new Set(edits.filter(e => e.start === e.end).map(e => e.start));
-    const stack: string[] = [];
-    for (let k = 0; k < toks.length; k++) {
-      const t = toks[k];
-      if (t.text === '(' || t.text === '[' || t.text === '{') stack.push(t.text);
-      else if (t.text === ')' || t.text === ']' || t.text === '}') stack.pop();
-      else if (t.text === ',' && stack[stack.length - 1] === '(') {
-        const next = toks[k + 1];
-        if (next && next.start === t.end && !have.has(t.end)) { have.add(t.end); edits.push({ start: t.end, end: t.end, text: ' ' }); }
-      }
-    }
-  }
+  edits.push(...tokenSpaceEdits(toks, o, new Set(edits.filter(e => e.start === e.end).map(e => e.start))));
+  // commented-out code gets the same spacing rules
+  if (o.commentCode !== false) edits.push(...commentCodeFormatEdits(text, comments, o));
   // safety: the tokens must be the same afterwards
   const after = applyEdits(text, edits);
   const t2 = lex(after).tokens;
@@ -481,10 +625,12 @@ export interface SimplifyOptions {
   returnParens: boolean;   // 'return (true);' -> 'return true;'
   boolCompares: boolean;   // 'x == true' -> 'x', 'x == false' / 'x != true' -> '!x', 'x != false' -> 'x'
   emptyStrings: boolean;   // 's == ""' -> 's.IsEmpty()', 's != ""' -> '!s.IsEmpty()', 's = "";' -> 's.Empty();'
-  defaultInits?: boolean;  // 'var int i = 0;' -> 'var int i;' (string "", int 0, real 0.0, bool false; not inside loops)
+  defaultInits?: boolean;  // 'var int i = 0;' -> 'var int i;' (string "", int 0, real 0.0, bool false, vectors, ^T null, CFourCC "")
   constructorDefaults?: boolean;  // constructor: leading 'm_iX = 0;' for own members of those types removed
   emptyStringsInComments?: boolean;  // the empty-string rewrite also in commented-out code (types guessed, see commentEmptyEdits)
   stringFunctions?: Set<string>;     // names of functions that return string (Program.stringFunctionNames), for comments
+  emptyConstructors?: boolean;       // derived class: an empty 'constructor()' (the only one) and an empty destructor removed
+  commentCode?: boolean;             // returnParens / boolCompares / defaultInits also in commented-out code ('//' lines)
 }
 
 // commented-out code: 's == ""' -> 's.IsEmpty()', 's != ""' -> '!s.IsEmpty()', 's = "";' -> 's.Empty();'. There are no types in
@@ -598,8 +744,14 @@ const DEFAULT_TYPES = new Set(['string', 'int', 'real', 'bool', 'bitset', 'vec2'
 const VECTOR_SIZE: Record<string, number> = { vec2: 2, vec3: 3, vec4: 4, point: 2, rect: 4 };
 const isZeroNum = (e: Expr): boolean => { const u = unparen(e); return u.kind === 'lit' && (u.litType === 'int' || u.litType === 'real') && /^0*\.?0*f?$/i.test(u.text) && /0/.test(u.text); };
 export function isDefaultValue(t: { name: string; isArray: boolean; ptr: number } | undefined, e: Expr | undefined): boolean {
-  if (!t || !e || t.isArray || t.ptr > 0 || !DEFAULT_TYPES.has(t.name)) return false;
+  if (!t || !e) return false;
   const u = unparen(e);
+  // '^T' (also '^array T'): a declaration makes a null pointer (PWClient VM op 0x6f / native factory +0x10)
+  if (t.ptr > 0 && t.name !== 'procref') return u.kind === 'null';
+  if (t.isArray) return false;
+  // CFourCC: the default constructor stores 0 (PWClient 0x7756a5), AsString of 0 is "" (0x442e70)
+  if (t.name === 'CFourCC') return u.kind === 'lit' && u.litType === 'string' && u.text === '""';
+  if (!DEFAULT_TYPES.has(t.name)) return false;
   if (u.kind === 'vector') {
     if (t.name === 'color') return u.isColor && u.items.length === 4 && u.items.slice(0, 3).every(isZeroNum) && (() => { const a = unparen(u.items[3]); return a.kind === 'lit' && a.litType === 'int' && /^0*255$/.test(a.text); })();
     return !u.isColor && VECTOR_SIZE[t.name] === u.items.length && u.items.every(isZeroNum);
@@ -615,6 +767,8 @@ export function isDefaultValue(t: { name: string; isArray: boolean; ptr: number 
   return false;
 }
 
+// a literal, a vector / colour literal, null or a negative number ('m_iOwner = -1;')
+const isLiteralValue = (e: Expr): boolean => { const u = unparen(e); return ['lit', 'vector', 'null'].includes(u.kind) || (u.kind === 'unary' && u.op === '-' && unparen(u.arg).kind === 'lit'); };
 // the direct child expressions of an expression
 function childExprs(e: Expr): Expr[] {
   switch (e.kind) {
@@ -685,11 +839,11 @@ export function simplifyEdits(text: string, classes: ClassDecl[], res: CheckResu
   };
   const edits: Edit[] = [];
   const root = (e: Expr | undefined) => { if (!e) return; const r = rw(e); if (r !== undefined && r !== src(e)) edits.push({ start: e.start, end: e.end, text: r }); };
-  let loopDepth = 0;
   const stmt = (s: Stmt) => {
-    if (s.kind === 'local' && o.defaultInits && loopDepth === 0) {
-      // the declaration already gives the default value ('var string s = "";' -> 'var string s;'). Not inside loops: a
-      // declaration there is not documented to reset the variable on every pass.
+    if (s.kind === 'local' && o.defaultInits) {
+      // the declaration already gives the default value ('var string s = "";' -> 'var string s;'). Also inside loops:
+      // the compiler emits the "create local" instruction (VM op 0x6e / 0x6f / 0x70) where the declaration is and
+      // releases the block's locals at its end (op 0x72), so every pass starts with a fresh default value.
       for (const d of s.decls) if (d.init && isDefaultValue(d.type, d.init)) edits.push({ start: d.nameRange.end, end: d.init.end, text: '' });
     }
     if (s.kind === 'return' && s.value && o.returnParens && s.value.kind === 'paren') {
@@ -703,7 +857,7 @@ export function simplifyEdits(text: string, classes: ClassDecl[], res: CheckResu
     else stmtExprs(s).forEach(root);
     switch (s.kind) {
       case 'if': s.branches.forEach(b => b.body.forEach(stmt)); s.elseBody?.forEach(stmt); break;
-      case 'for': case 'while': case 'repeat': case 'iterloop': loopDepth++; s.body.forEach(stmt); loopDepth--; break;
+      case 'for': case 'while': case 'repeat': case 'iterloop': s.body.forEach(stmt); break;
       case 'block': s.body.forEach(stmt); break;
       case 'switch': s.cases.forEach(c => c.body.forEach(stmt)); break;
     }
@@ -715,7 +869,7 @@ export function simplifyEdits(text: string, classes: ClassDecl[], res: CheckResu
     for (const m of c.members) if (m.kind === 'var' && !m.mods.isStatic && !m.isConst) own.set(m.name, m);
     const block: { s: Stmt; name: string; value: Expr }[] = [];
     for (const s of p.body) {
-      if (s.kind !== 'expr' || s.expr.kind !== 'assign' || s.expr.op !== '=' || s.expr.target.kind !== 'name' || !['lit', 'vector'].includes(unparen(s.expr.value).kind)) break;
+      if (s.kind !== 'expr' || s.expr.kind !== 'assign' || s.expr.op !== '=' || s.expr.target.kind !== 'name' || !isLiteralValue(s.expr.value)) break;
       block.push({ s, name: s.expr.target.name, value: s.expr.value });
     }
     const count = new Map<string, number>();
@@ -730,13 +884,43 @@ export function simplifyEdits(text: string, classes: ClassDecl[], res: CheckResu
       if (/^[ \t]*$/.test(before) && /^[ \t]*;?[ \t]*\r?$/.test(after)) edits.push({ start: ls, end: Math.min(le + 1, text.length), text: '' });
     }
   };
-  const cls = (c: ClassDecl) => c.members.forEach(m => {
-    if (m.kind === 'var') root(m.init);
-    else if (m.kind === 'proc') { if (o.constructorDefaults && m.procKind === 'constructor') ctorDefaults(c, m); m.body.forEach(stmt); }
-    else cls(m);
-  });
+  // a derived class needs no empty constructor / destructor: the engine runs the base class's ones anyway (no script
+  // calls a base constructor itself). Only a parameterless constructor that is the class's only one, and only if the
+  // procedure has no statement and no comment.
+  const lexed = lex(text);
+  const hasComment = (a: number, b: number) => lexed.comments.some(cm => cm.start >= a && cm.end <= b);
+  const removeLines = (a: number, b: number) => {
+    const ls = text.lastIndexOf('\n', a - 1) + 1;
+    let le = text.indexOf('\n', b); if (le < 0) le = text.length;
+    if (!/^[ \t]*((export|static)[ \t]+)*$/.test(text.slice(ls, a)) || !/^[ \t]*;?[ \t]*\r?$/.test(text.slice(b, le))) return;
+    edits.push({ start: ls, end: Math.min(le + 1, text.length), text: '' });
+  };
+  const emptyProcs = (c: ClassDecl) => {
+    if (!o.emptyConstructors || !c.base) return;
+    const procs = c.members.filter((m): m is ProcDecl => m.kind === 'proc');
+    const ctors = procs.filter(m => m.procKind === 'constructor');
+    const empty = (m: ProcDecl) => !m.body.length && !hasComment(m.start, m.end);
+    if (ctors.length === 1 && !ctors[0].params.length && empty(ctors[0])) removeLines(ctors[0].start, ctors[0].end);
+    const dtors = procs.filter(m => m.procKind === 'destructor');
+    if (dtors.length === 1 && empty(dtors[0])) removeLines(dtors[0].start, dtors[0].end);
+  };
+  const cls = (c: ClassDecl) => {
+    emptyProcs(c);
+    c.members.forEach(m => {
+      if (m.kind === 'var') root(m.init);
+      else if (m.kind === 'proc') { if (o.constructorDefaults && m.procKind === 'constructor') ctorDefaults(c, m); m.body.forEach(stmt); }
+      else cls(m);
+    });
+  };
   classes.forEach(cls);
-  if (o.emptyStringsInComments && o.stringFunctions) edits.push(...commentEmptyEdits(text, lex(text).comments, o.stringFunctions));
+  if (o.commentCode) {
+    for (const cc of commentCodes(text, lexed.comments)) {
+      const w = parseCommentCode(cc.content); if (!w) continue;
+      const inner = simplifyEdits(w.text, w.ast.classes, undefined, { returnParens: o.returnParens, boolCompares: o.boolCompares, emptyStrings: false, defaultInits: o.defaultInits });
+      edits.push(...mapCommentEdits(cc, w.off, inner));
+    }
+  }
+  if (o.emptyStringsInComments && o.stringFunctions) edits.push(...commentEmptyEdits(text, lexed.comments, o.stringFunctions));
   edits.sort((a, b) => a.start - b.start);
   const clean: Edit[] = [];
   for (const e of edits) if (!clean.length || clean[clean.length - 1].end <= e.start) clean.push(e);
@@ -749,4 +933,27 @@ export function diffEdit(a: string, b: string): Edit[] {
   let p = 0; while (p < a.length && p < b.length && a[p] === b[p]) p++;
   let q = 0; while (q < a.length - p && q < b.length - p && a[a.length - 1 - q] === b[b.length - 1 - q]) q++;
   return [{ start: p, end: a.length - q, text: b.slice(p, b.length - q) }];
+}
+
+/** What a variable of type t holds right after 'var T x;' (hover text), or undefined if unknown. */
+export function defaultValueText(t: { name: string; isArray: boolean; ptr: number } | undefined): string | undefined {
+  if (!t) return undefined;
+  if (t.ptr > 0 && t.name !== 'procref') return '`null`';
+  if (t.isArray) return 'an empty array (`NumEntries()` = 0)';
+  switch (t.name) {
+    case 'string': return '`""`';
+    case 'int': return '`0`';
+    case 'real': return '`0.0`';
+    case 'bool': return '`false`';
+    case 'bitset': return '`0d`';
+    case 'vec2': return '`{0.0, 0.0}`';
+    case 'vec3': return '`{0.0, 0.0, 0.0}`';
+    case 'vec4': return '`{0.0, 0.0, 0.0, 0.0}`';
+    case 'point': return '`{0, 0}`';
+    case 'rect': return '`{0, 0, 0, 0}`';
+    case 'color': return '`{{0, 0, 0, 255}}`';
+    case 'CFourCC': return '`""` (code 0)';
+    case 'procref': return undefined;
+  }
+  return `a new \`${t.name}\` made by its default constructor`;
 }

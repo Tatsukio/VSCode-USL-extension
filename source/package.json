@@ -2,7 +2,7 @@
   "name": "usl-language",
   "displayName": "ParaWorld USL",
   "description": "ParaWorld / MIRAGE USL script support: syntax highlighting, IntelliSense, diagnostics (syntax, types, semantics, unused variables, dead code), hover and go to definition.",
-  "version": "0.8.0",
+  "version": "0.10.0",
   "publisher": "paraworld-community",
   "license": "MIT",
   "engines": {
@@ -178,7 +178,17 @@
         "usl.format.commaSpaces": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "**Format** puts a space after each comma in parameter lists and call arguments: `proc void F(int a,int b)` becomes `proc void F(int a, int b)`, `F(1,2)` becomes `F(1, 2)`. Commas in `var int a,b;` and inside `{…}` / `[…]` are not changed; a comma at the end of a line is left as it is."
+          "markdownDescription": "**Format** puts a space after each comma in parameter lists, call arguments and declarations of several variables: `proc void F(int a,int b)` becomes `proc void F(int a, int b)`, `F(1,2)` becomes `F(1, 2)`, `var int i,iC = 0;` becomes `var int i, iC = 0;`. A colour `{{r,g,b,a}}` gets them too, and as an argument a space inside the parentheses: `SetColor({{0,255,0,255}})` becomes `SetColor( {{0, 255, 0, 255}} )`. Commas inside a vector `{…}` / `[…]` are not changed; a comma at the end of a line is left as it is."
+        },
+        "usl.format.statementSpaces": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "**Format** puts a space between two statements on one line: `var CGuid xGuid;xGuid.Generate();` becomes `var CGuid xGuid; xGuid.Generate();`."
+        },
+        "usl.format.commentCode": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "**Format** also applies its rules to commented-out code in `//` comments and in each line of a `/* … */` comment (old `//L ` log markers and repeated `//` are skipped): operator, keyword, comma and statement spaces, and (with the simplify settings) `return (x);`, comparisons with `true` / `false` and default initial values. A comment counts as code when it ends in `;` / `then` / `do` / an `end…` keyword or starts with a statement keyword, and has no words next to each other (prose like `// TODO: fix this;` is left alone). Indentation of comment lines is not changed."
         },
         "usl.format.simplify.returnParens": {
           "type": "boolean",
@@ -203,12 +213,17 @@
         "usl.format.simplify.defaultInits": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "**Format** removes initial values that a local variable gets anyway: `var string s = \"\";` becomes `var string s;`, the same for `int` `0`, `real` `0.0`, `bool` `false`, `bitset` `0b`, `vec2` / `vec3` / `vec4` `{0.0, …}`, `point` `{0,0}`, `rect` `{0,0,0,0}` and `color` `{{0,0,0,255}}`. Not for declarations inside loops (`for`, `while`, `repeat`, iterator loops), pointers, arrays or class types."
+          "markdownDescription": "**Format** removes initial values that a variable gets anyway: `var string s = \"\";` becomes `var string s;`, the same for `int` `0`, `real` `0.0`, `bool` `false`, `bitset` `0b`, `vec2` / `vec3` / `vec4` `{0.0, …}`, `point` `{0,0}`, `rect` `{0,0,0,0}`, `color` `{{0,0,0,255}}`, pointers `= null` and `CFourCC` `\"\"`. Also inside loops: the game's compiler creates the variable where the declaration is and frees it at the end of the block, so every pass starts with the default value again (checked in PWClient.exe)."
         },
         "usl.format.simplify.constructorDefaults": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "**Format** removes the lines at the start of a constructor that give a member of the class its default value (`m_sName = \"\";`, `m_iCount = 0;`, `m_fTime = 0.0;`, `m_bDone = false;`, `m_vPos = {0.0,0.0,0.0};`). Only members of those types of the same class, only in the block of literal assignments at the very start of the constructor, only if the member is not assigned twice there and the line holds nothing else (no comment)."
+          "markdownDescription": "**Format** removes the lines at the start of a constructor that give a member of the class its default value (`m_sName = \"\";`, `m_iCount = 0;`, `m_fTime = 0.0;`, `m_bDone = false;`, `m_vPos = {0.0,0.0,0.0};`, `m_pxActor = null;`, `m_xType = \"\";` for `CFourCC`). Only members of the same class, only in the block of literal / `null` assignments at the very start of the constructor, only if the member is not assigned twice there and the line holds nothing else (no comment)."
+        },
+        "usl.format.simplify.emptyConstructors": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "**Format** removes an empty constructor and an empty destructor of a class that inherits from another class: the base class's constructor / destructor runs anyway. Only a constructor without parameters that is the class's only constructor, only if it has no statement and no comment. Classes without `inherit` keep theirs."
         }
       }
     },

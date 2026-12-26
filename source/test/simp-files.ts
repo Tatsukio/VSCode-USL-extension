@@ -1,4 +1,4 @@
-// node dist/simp-files.js <ScriptsDir> <file...> : simplify (returnParens, boolCompares, emptyStrings) + format in master MIRAGE style, in place
+// node dist/simp-files.js <ScriptsDir> <file...> : Format with the extension's default settings (simplify + layout), in place
 import * as fs from 'fs'; import * as path from 'path';
 import { Program, DEFAULT_OPTIONS } from '../src/core/analyzer';
 import { formatEdits, simplifyEdits, applyEdits } from '../src/core/fixes';
@@ -9,11 +9,11 @@ const prog = new Program(nat.catalog, nat.exe);
 const tnames = targets.map(t => path.resolve(t));
 for (const f of walk(dir)) if (!tnames.includes(path.resolve(f))) prog.setFile(f, f, fs.readFileSync(f, 'latin1').replace(/\r\n/g, '\n'));
 for (const f of tnames) prog.setFile(f, f, fs.readFileSync(f, 'latin1').replace(/\r\n/g, '\n'));
-const fo = { indent: '\t', innerSpaces: 'keep' as const, tabSize: 4, alignMembers: true, operatorSpaces: true, keywordSpaces: 'around' as const, iterloopSpace: false };
+const fo = { indent: '\t', innerSpaces: 'keep' as const, tabSize: 4, alignMembers: true, operatorSpaces: true, keywordSpaces: 'around' as const, commaSpaces: true, statementSpaces: true, commentCode: true };
 for (const f of tnames) {
   const raw = fs.readFileSync(f, 'latin1'); const crlf = raw.includes('\r\n'); const t = raw.replace(/\r\n/g, '\n');
   const res = prog.check(f, DEFAULT_OPTIONS);
-  const s = simplifyEdits(t, res.file!.ast.classes, res, { returnParens: true, boolCompares: true, emptyStrings: true });
+  const s = simplifyEdits(t, res.file!.ast.classes, res, { returnParens: true, boolCompares: true, emptyStrings: true, defaultInits: true, constructorDefaults: true, emptyStringsInComments: true, stringFunctions: prog.stringFunctionNames(), emptyConstructors: true, commentCode: true });
   const t1 = applyEdits(t, s);
   const r = formatEdits(t1, fo);
   if (r.skipped) { console.log('skipped', f, r.skipped); continue; }

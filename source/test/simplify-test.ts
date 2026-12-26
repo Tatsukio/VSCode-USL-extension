@@ -11,8 +11,8 @@ const nat = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/natives.jso
 const prog = new Program(nat.catalog, nat.exe);
 for (const f of files) prog.setFile(f, f, fs.readFileSync(f, 'latin1'));
 const all = !!process.env.ALL;
-const o = { returnParens: true, boolCompares: true, emptyStrings: true, defaultInits: all, constructorDefaults: all, emptyStringsInComments: all, stringFunctions: prog.stringFunctionNames() };
-const fo = { indent: '\t', innerSpaces: 'keep' as const, tabSize: 4, keywordSpaces: 'around' as const, commaSpaces: all };
+const o = { returnParens: true, boolCompares: true, emptyStrings: true, defaultInits: all, constructorDefaults: all, emptyStringsInComments: all, stringFunctions: prog.stringFunctionNames(), emptyConstructors: all, commentCode: all };
+const fo = { indent: '\t', innerSpaces: 'keep' as const, tabSize: 4, keywordSpaces: 'around' as const, commaSpaces: all, statementSpaces: all, commentCode: all };
 let nEdits = 0, nFiles = 0, newErr = 0, notIdem = 0, skipped = 0; const samples: Record<string, string[]> = {};
 const inComment = (t: string, pos: number) => { const ls = t.lastIndexOf('\n', pos); const line = t.slice(ls + 1, pos); return line.includes('//') || t.lastIndexOf('/*', pos) > t.lastIndexOf('*/', pos); };
 const kind = (a: string, b: string) => b === '' && /\n/.test(a) ? 'ctor' : b === '' ? 'init' : /^return/.test(a) || /^\s*\(/.test(a) && !/[=!]=/.test(a) ? 'return' : /IsEmpty|Empty\(\)/.test(b) ? 'empty' : 'bool';
