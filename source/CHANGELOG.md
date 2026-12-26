@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.11.0 (2026-12-26)
+
+- **`usl.format.commaSpaces`**: commas in every vector and colour get a space (`{0,0}` → `{0, 0}`), and a vector or
+  colour that is the first or last argument of a call gets a space to the parenthesis next to it:
+  `SetCurColor({{255,0,0,255}})` → `SetCurColor( {{255, 0, 0, 255}} )`,
+  `ShowObjNamesSetType(xTmp, true, {{0,255,0,255}})` → `ShowObjNamesSetType(xTmp, true, {{0, 255, 0, 255}} )`,
+  `new CDropButton({0,0}, "File")` → `new CDropButton( {0, 0}, "File")`.
+- **`usl.format.commentCode`**, after a scan of all comments in MIRAGE and Paragames: `??` and `REMOVE ` markers are
+  skipped; a note after the last `;` (`RT#15528 …`, `TODO`, `for future unitacks.txt use`) no longer stops the line from
+  being formatted; an inline `/* */` inside commented code (`a+b/*+2.0f*/;`) no longer cuts the line; code after a first
+  part of the comment (`//\telse//if(a==b)then`) is formatted. The remaining unformatted comment lines are prose,
+  settings lists (`gfxComp_Water=6`), .srf text and code without a `;` (`CTimerWnd.WIDTH = 60`).
+- **`usl.format.simplify.emptyConstructors`**: empty constructors / destructors are now kept in classes whose direct base
+  is an engine class, and when a script base class (or one of its script bases) has a constructor / destructor with
+  statements. On the pre-formatting tree (`46c07d79`) this removes 78 instead of about 610.
+- **`usl.format.simplify.constructorDefaults`**: also removes `m_aiX = 0;` for array members at the start of a constructor
+  (arrays start with 0 entries; 12 lines in today's master).
+- Checked on master `09102b4d` (411 + 5 Paragames files) and on `46c07d79`: no new parse / type errors, a second Format
+  changes nothing, no file skipped.
+
 ## 0.10.0 (2026-12-25)
 
 - **`usl.format.commentCode`** now also formats commented-out code in **`/* … */` comments**, line by line (the

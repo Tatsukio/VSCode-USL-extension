@@ -13,7 +13,7 @@ const fo = { indent: '\t', innerSpaces: 'keep' as const, tabSize: 4, alignMember
 for (const f of tnames) {
   const raw = fs.readFileSync(f, 'latin1'); const crlf = raw.includes('\r\n'); const t = raw.replace(/\r\n/g, '\n');
   const res = prog.check(f, DEFAULT_OPTIONS);
-  const s = simplifyEdits(t, res.file!.ast.classes, res, { returnParens: true, boolCompares: true, emptyStrings: true, defaultInits: true, constructorDefaults: true, emptyStringsInComments: true, stringFunctions: prog.stringFunctionNames(), emptyConstructors: true, commentCode: true });
+  const s = simplifyEdits(t, res.file!.ast.classes, res, { returnParens: true, boolCompares: true, emptyStrings: true, defaultInits: true, constructorDefaults: true, emptyStringsInComments: true, stringFunctions: prog.stringFunctionNames(), emptyConstructors: true, baseInfo: prog.baseProcInfo(res.file!), commentCode: true });
   const t1 = applyEdits(t, s);
   const r = formatEdits(t1, fo);
   if (r.skipped) { console.log('skipped', f, r.skipped); continue; }

@@ -2,7 +2,7 @@
   "name": "usl-language",
   "displayName": "ParaWorld USL",
   "description": "ParaWorld / MIRAGE USL script support: syntax highlighting, IntelliSense, diagnostics (syntax, types, semantics, unused variables, dead code), hover and go to definition.",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "publisher": "paraworld-community",
   "license": "MIT",
   "engines": {
@@ -178,7 +178,7 @@
         "usl.format.commaSpaces": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "**Format** puts a space after each comma in parameter lists, call arguments and declarations of several variables: `proc void F(int a,int b)` becomes `proc void F(int a, int b)`, `F(1,2)` becomes `F(1, 2)`, `var int i,iC = 0;` becomes `var int i, iC = 0;`. A colour `{{r,g,b,a}}` gets them too, and as an argument a space inside the parentheses: `SetColor({{0,255,0,255}})` becomes `SetColor( {{0, 255, 0, 255}} )`. Commas inside a vector `{…}` / `[…]` are not changed; a comma at the end of a line is left as it is."
+          "markdownDescription": "**Format** puts a space after each comma in parameter lists, call arguments and declarations of several variables: `proc void F(int a,int b)` becomes `proc void F(int a, int b)`, `F(1,2)` becomes `F(1, 2)`, `var int i,iC = 0;` becomes `var int i, iC = 0;`. Vectors and colours get them too (`{0,0}` becomes `{0, 0}`, `{{0,255,0,255}}` becomes `{{0, 255, 0, 255}}`), and a vector or colour that is the first or last argument of a call gets a space to the parenthesis next to it: `SetColor({{0,255,0,255}})` becomes `SetColor( {{0, 255, 0, 255}} )`, `F(x, true, {{0,255,0,255}})` becomes `F(x, true, {{0, 255, 0, 255}} )`, `new CDropButton({0,0}, \"File\")` becomes `new CDropButton( {0, 0}, \"File\")`. Commas inside `[…]` and a comma at the end of a line are left as they are."
         },
         "usl.format.statementSpaces": {
           "type": "boolean",
@@ -188,7 +188,7 @@
         "usl.format.commentCode": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "**Format** also applies its rules to commented-out code in `//` comments and in each line of a `/* … */` comment (old `//L ` log markers and repeated `//` are skipped): operator, keyword, comma and statement spaces, and (with the simplify settings) `return (x);`, comparisons with `true` / `false` and default initial values. A comment counts as code when it ends in `;` / `then` / `do` / an `end…` keyword or starts with a statement keyword, and has no words next to each other (prose like `// TODO: fix this;` is left alone). Indentation of comment lines is not changed."
+          "markdownDescription": "**Format** also applies its rules to commented-out code in `//` comments and in each line of a `/* … */` comment (old `//L `, `??` and `REMOVE ` markers and repeated `//` are skipped; a note after the last `;` such as `RT#15528 …` or `TODO` is left alone; an inline `/* */` inside the code is kept): operator, keyword, comma and statement spaces, and (with the simplify settings) `return (x);`, comparisons with `true` / `false` and default initial values. A comment counts as code when it ends in `;` / `then` / `do` / an `end…` keyword or starts with a statement keyword, and has no words next to each other (prose like `// TODO: fix this;` is left alone). Indentation of comment lines is not changed."
         },
         "usl.format.simplify.returnParens": {
           "type": "boolean",
@@ -218,12 +218,12 @@
         "usl.format.simplify.constructorDefaults": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "**Format** removes the lines at the start of a constructor that give a member of the class its default value (`m_sName = \"\";`, `m_iCount = 0;`, `m_fTime = 0.0;`, `m_bDone = false;`, `m_vPos = {0.0,0.0,0.0};`, `m_pxActor = null;`, `m_xType = \"\";` for `CFourCC`). Only members of the same class, only in the block of literal / `null` assignments at the very start of the constructor, only if the member is not assigned twice there and the line holds nothing else (no comment)."
+          "markdownDescription": "**Format** removes the lines at the start of a constructor that give a member of the class its default value (`m_sName = \"\";`, `m_iCount = 0;`, `m_fTime = 0.0;`, `m_bDone = false;`, `m_vPos = {0.0,0.0,0.0};`, `m_pxActor = null;`, `m_xType = \"\";` for `CFourCC`). Only members of the same class, also an array member set to length 0 (`m_aiCount = 0;`, arrays start with 0 entries); only in the block of literal / `null` assignments at the very start of the constructor, only if the member is not assigned twice there and the line holds nothing else (no comment)."
         },
         "usl.format.simplify.emptyConstructors": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "**Format** removes an empty constructor and an empty destructor of a class that inherits from another class: the base class's constructor / destructor runs anyway. Only a constructor without parameters that is the class's only constructor, only if it has no statement and no comment. Classes without `inherit` keep theirs."
+          "markdownDescription": "**Format** removes an empty constructor and an empty destructor of a class that inherits from another class: the base class's constructor / destructor runs anyway. Only a constructor without parameters that is the class's only constructor, only if it has no statement and no comment. Kept: classes without `inherit`, classes whose direct base is an engine class (`inherit CWindow`, `inherit CGameObj`, …), and constructors (destructors) when a script base class has a constructor (destructor) with statements."
         }
       }
     },
