@@ -725,7 +725,7 @@ function formatText(uri: string, text: string, indent: string, tabSize: number):
       try {
         if (orig !== text) prog.setFile(uri, p, text, settings.scriptBranch);
         const res = prog.check(uri, settings);
-        const simp = simplifyEdits(text, res.file!.ast.classes, res, { returnParens: settings.returnParens, boolCompares: settings.boolCompares, emptyStrings: settings.emptyStrings, defaultInits: settings.defaultInits, constructorDefaults: settings.constructorDefaults, emptyStringsInComments: settings.emptyStrings && settings.emptyStringsInComments, stringFunctions: settings.emptyStrings && settings.emptyStringsInComments ? prog.stringFunctionNames() : undefined, emptyConstructors: settings.emptyConstructors, commentCode: settings.commentCode });
+        const simp = simplifyEdits(text, res.file!.ast.classes, res, { returnParens: settings.returnParens, boolCompares: settings.boolCompares, emptyStrings: settings.emptyStrings, defaultInits: settings.defaultInits, constructorDefaults: settings.constructorDefaults, emptyStringsInComments: settings.emptyStrings && settings.emptyStringsInComments, stringFunctions: settings.emptyStrings && settings.emptyStringsInComments ? prog.stringFunctionNames() : undefined, emptyConstructors: settings.emptyConstructors, baseInfo: settings.emptyConstructors ? prog.baseProcInfo(res.file!) : undefined, commentCode: settings.commentCode });
         if (simp.length) {
           const t1 = applyEdits(text, simp);
           if (parse(t1).errors.length <= res.file!.ast.errors.length) text1 = t1;   // never make a file worse

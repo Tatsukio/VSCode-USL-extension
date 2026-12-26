@@ -13,4 +13,5 @@ await esbuild.build({ ...common, entryPoints: ['test/simp-files.ts'], outfile: '
 await esbuild.build({ ...common, entryPoints: ['test/empty-audit.ts'], outfile: 'dist/empty-audit.js' });
 await esbuild.build({ ...common, entryPoints: ['test/comment-audit.ts'], outfile: 'dist/comment-audit.js' });
 await esbuild.build({ ...common, entryPoints: ['test/fmt-snippet.ts'], outfile: 'dist/fmt-snippet.js' });
+await esbuild.build({ ...common, entryPoints: ['test/comment-scan.ts'], outfile: 'dist/comment-scan.js' });
 console.log('built');

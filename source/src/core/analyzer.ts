@@ -84,6 +84,7 @@ export interface Learner {
   ret(branch: Branch, src: NativeSrc, ty: Ty): void;
 }
 
+export interface BaseProcInfo { nativeBase: boolean; bases: ClassDecl[]; }
 export interface CheckResult { diags: Diag[]; refs: SymRef[]; file?: SourceFile; sites: MemberSite[]; procs: ProcScope[]; emptyStr?: { start: number; end: number }[]; emptyMiss?: { start: number; end: number; ty: string }[]; }
 // emptyStr: 'x == ""' / 'x != ""' / 'x = ""' nodes whose other side is a string (for the format rewrite to IsEmpty() / Empty())
 
@@ -260,6 +261,20 @@ export class Program {
     for (const cb of Object.values(this.catalog.branches)) for (const c of Object.values(cb.classes)) for (const [n, m] of Object.entries(c.members)) if (m.kind === 'method' && m.ret) add(n, m.ret === 'string');
     for (const n of other) str.delete(n);
     return str;
+  }
+  // for the removal of empty constructors / destructors: whether a class's direct base is an engine class, and whether a
+  // script base class (or one of its script bases) has a constructor / destructor with statements
+  // for the removal of empty constructors / destructors: whether a class's direct base is an engine class, and its script
+  // base classes (direct base first)
+  baseProcInfo(f: SourceFile): (c: ClassDecl) => BaseProcInfo | undefined {
+    const ix = this.indexFor(f);
+    return (c: ClassDecl) => {
+      const ci = ix.declInfo.get(c);
+      if (!ci || !c.base) return undefined;
+      const bases: ClassDecl[] = [];
+      for (let b: ClassInfo | undefined = ci.base; b; b = b.base) bases.push(b.decl);
+      return { nativeBase: !ci.base, bases };
+    };
   }
   isNativeClassName(branch: Branch, name: string): boolean {
     if (this.catClass(branch, name)) return true;

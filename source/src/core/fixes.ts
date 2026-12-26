@@ -1,6 +1,6 @@
 // Source fixes: remove unused local variables, format (indentation and spaces).
 import { ClassDecl, Expr, ProcDecl, Stmt, VarDecl } from './ast';
-import { CheckResult } from './analyzer';
+import { BaseProcInfo, CheckResult } from './analyzer';
 import { lex, Token } from './lexer';
 import { parse } from './parser';
 
@@ -289,8 +289,9 @@ function operatorSpaceEdits(text: string, toks: Token[]): Edit[] {
 // - a block keyword and its parentheses: 'if(x)then' -> 'if (x) then', 'for(i = 0)cond(i < n)iter(i++)do' ->
 //   'for (i = 0) cond (i < n) iter (i++) do' ('outside': only between ')' and the keyword after it)
 // - commaSpaces: a space after ',' in parameter and argument lists ('F(a,b)' -> 'F(a, b)') and between the names of a
-//   declaration ('var int i,iC = 0;' -> 'var int i, iC = 0;') and in a colour '{{r,g,b,a}}', with a space inside the
-//   parentheses when the colour is the argument ('F( {{0, 255, 0, 255}} )'); not in a vector '{1,2,3}' or '[...]'
+//   declaration ('var int i,iC = 0;' -> 'var int i, iC = 0;') and in a vector or colour '{1,2,3}' / '{{r,g,b,a}}'; a
+//   vector or colour that is the first or last argument of a call gets a space to the parenthesis next to it
+//   ('F( {{0, 255, 0, 255}} )', 'F(a, true, {{0, 255, 0, 255}} )', 'new CDropButton( {0, 0}, "File")'); not in '[...]'
 // - statementSpaces: a space between two statements on one line ('var CGuid xGuid;xGuid.Generate();')
 // Only where the next token follows directly (same line, no space). 'have': offsets that already get a space.
 export function tokenSpaceEdits(toks: Token[], o: FormatOptions, have: Set<number> = new Set()): Edit[] {
@@ -310,25 +311,31 @@ export function tokenSpaceEdits(toks: Token[], o: FormatOptions, have: Set<numbe
     }
   }
   if (o.commaSpaces === true) {
-    const stack: string[] = [];
-    const inColor = (st: string[]) => st.length >= 2 && st[st.length - 1] === '{' && st[st.length - 2] === '{';
+    // bracket stack; for '(' also whether it is an argument list (after a name, ')' or ']')
+    const stack: { ch: string; call: boolean }[] = [];
     let varStmt = false;   // inside 'var ...;' / 'const ...;' at bracket depth 0
     for (let k = 0; k < toks.length; k++) {
       const t = toks[k];
+      const top = stack[stack.length - 1];
       // 'procref<bool,int>': the type's own commas are left as they are (they are part of the aligned type column)
-      if (t.text === '<' && toks[k - 1]?.kind === 'kw' && toks[k - 1].text === 'procref') { stack.push('<'); continue; }
-      if (stack[stack.length - 1] === '<' && (t.text === '>' || t.text === '>>')) { stack.pop(); if (t.text === '>>' && stack[stack.length - 1] === '<') stack.pop(); continue; }
-      if (t.text === '(' || t.text === '[' || t.text === '{') stack.push(t.text);
-      else if (t.text === ')' || t.text === ']' || t.text === '}') stack.pop();
+      if (t.text === '<' && toks[k - 1]?.kind === 'kw' && toks[k - 1].text === 'procref') { stack.push({ ch: '<', call: false }); continue; }
+      if (top?.ch === '<' && (t.text === '>' || t.text === '>>')) { stack.pop(); if (t.text === '>>' && stack[stack.length - 1]?.ch === '<') stack.pop(); continue; }
+      if (t.text === '(' || t.text === '[' || t.text === '{') {
+        const prev = toks[k - 1];
+        stack.push({ ch: t.text, call: t.text === '(' && !!prev && (prev.kind === 'ident' || prev.text === ')' || prev.text === ']') });
+      } else if (t.text === ')' || t.text === ']' || t.text === '}') {
+        const open = stack.pop();
+        // a '{...}' / '{{...}}' literal as the last argument: 'F(a, {0,0})' -> 'F(a, {0, 0} )'
+        if (t.text === ')' && open?.call && toks[k - 1]?.text === '}' && toks[k - 1].end === t.start) add(t.start);
+      }
       else if (!stack.length && t.kind === 'kw' && (t.text === 'var' || t.text === 'const')) varStmt = true;
       else if (t.text === ';' || (t.kind === 'kw' && ['then', 'do', 'else', 'endif', 'endproc', 'proc'].includes(t.text))) { if (!stack.length) varStmt = false; }
-      else if (t.text === ',' && (stack[stack.length - 1] === '(' || (!stack.length && varStmt) || inColor(stack))) {
+      else if (t.text === ',' && (top?.ch === '(' || top?.ch === '{' || (!stack.length && varStmt))) {
         const next = toks[k + 1];
         if (next && next.start === t.end) add(t.end);
       }
-      // a colour '{{r,g,b,a}}' as argument: 'F({{0,255,0,255}})' -> 'F( {{0, 255, 0, 255}} )'
-      if (t.text === '(' && toks[k + 1]?.text === '{' && toks[k + 2]?.text === '{' && toks[k + 1].start === t.end && toks[k + 2].start === toks[k + 1].end) add(t.end);
-      if (t.text === ')' && toks[k - 1]?.text === '}' && toks[k - 2]?.text === '}' && toks[k - 1].end === t.start && toks[k - 2].end === toks[k - 1].start) add(t.start);
+      // a '{...}' / '{{...}}' literal as the first argument: 'F({{0,255,0,255}})' -> 'F( {{0, 255, 0, 255}} )'
+      if (t.text === '(' && stack[stack.length - 1]?.call && toks[k + 1]?.text === '{' && toks[k + 1].start === t.end) add(t.end);
     }
   }
   if (o.statementSpaces !== false) {
@@ -352,33 +359,57 @@ function skipCommentMarks(text: string, i: number, end: number): number {
     let j = i; while (j < end && (text[j] === ' ' || text[j] === '\t')) j++;
     if (text.startsWith('//', j) && j + 2 <= end) { j += 2; while (j < end && text[j] === '/') j++; i = j; continue; }
     if (text[j] === 'L' && j + 1 < end && (text[j + 1] === ' ' || text[j + 1] === '\t' || text[j + 1] === '/')) { i = j + 1; continue; }
+    // '??' and 'REMOVE ' markers of old code ('??LinkGfx("");', 'REMOVE CMainController.Get()...;')
+    if (text.startsWith('??', j)) { i = j + 2; continue; }
+    if (text.startsWith('REMOVE', j) && (text[j + 6] === ' ' || text[j + 6] === '\t')) { i = j + 6; continue; }
     return i;
   }
+}
+// prose has words next to each other; code only in declarations ('var CFourCC xF', 'proc void F', 'new CX')
+function codeTokensOk(toks: Token[]): boolean {
+  let stmtStart = 0;
+  for (let k = 1; k < toks.length; k++) {
+    const t = toks[k], p = toks[k - 1];
+    if (p.text === ';') stmtStart = k;
+    if (t.kind !== 'ident') continue;
+    const st = toks[stmtStart];
+    if (p.kind === 'ident') { if (!(st && st.kind === 'kw' && DECL_START.has(st.text))) return false; }   // 'var CFourCC xF'
+    else if (p.kind === 'kw') { if (!KW_BEFORE_IDENT.has(p.text)) return false; }                      // 'return x', not 'if possible'
+  }
+  return true;
 }
 // one line of a comment, if it holds code
 function commentLineCode(text: string, cs: number, ce: number): CommentCode | undefined {
   cs = skipCommentMarks(text, cs, ce);
   let content = text.slice(cs, ce).replace(/\r$/, '');
-  const lx = lex(content);
-  if (lx.errors.length) return undefined;
-  // a '//' note after the code: only the part before it
-  if (lx.comments.length) content = content.slice(0, lx.comments[0].start);
-  const toks = lx.tokens.filter(t => t.kind !== 'eof' && t.end <= content.length);
-  if (toks.length < 2) return undefined;
-  const first = toks[0], last = toks[toks.length - 1];
-  const codeLike = last.text === ';' || (last.kind === 'kw' && CODE_END.has(last.text)) || (first.kind === 'kw' && CODE_START.has(first.text));
-  if (!codeLike) return undefined;
-  // prose has words next to each other; code only in declarations ('var CFourCC xF', 'proc void F', 'new CX')
-  let ok = true; let stmtStart = 0;
-  for (let k = 1; k < toks.length && ok; k++) {
-    const t = toks[k], p = toks[k - 1];
-    if (p.text === ';') stmtStart = k;
-    if (t.kind !== 'ident') continue;
-    const st = toks[stmtStart];
-    if (p.kind === 'ident') ok = !!st && st.kind === 'kw' && DECL_START.has(st.text);   // 'var CFourCC xF'
-    else if (p.kind === 'kw') ok = KW_BEFORE_IDENT.has(p.text);                           // 'return x', not 'if possible'
+  let lx = lex(content);
+  if (lx.errors.length) {
+    // a note that doesn't lex ('...; RT#15528 init error'): the code before it, up to its last ';'
+    const errAt = Math.min(...lx.errors.map(e => e.start));
+    const semi = content.lastIndexOf(';', errAt);
+    if (semi < 0) return undefined;
+    content = content.slice(0, semi + 1);
+    lx = lex(content);
+    if (lx.errors.length) return undefined;
   }
-  if (!ok) return undefined;
+  // a '//' note after the code: only the part before it ('/* */' inside the code stays: 'a + b/*+2.0f*/;')
+  const note = lx.comments.find(cm => content.startsWith('//', cm.start));
+  if (note) content = content.slice(0, note.start);
+  let toks = lx.tokens.filter(t => t.kind !== 'eof' && t.end <= content.length);
+  if (toks.length < 2) return undefined;
+  const first = toks[0];
+  const isEnd = (t: Token) => t.text === ';' || (t.kind === 'kw' && CODE_END.has(t.text));
+  if (!(isEnd(toks[toks.length - 1]) || (first.kind === 'kw' && CODE_START.has(first.text)))) {
+    // code with a note after its last ';' ('m_pxQuery = new CTrapQuery(this); RT#15528 init error', 'x.AddItem("A"); TODO'):
+    // the code part only, if the rest starts with words (two names in a row, or one word alone)
+    let semi = -1; for (let k = toks.length - 1; k >= 0; k--) if (toks[k].text === ';') { semi = k; break; }
+    const rest = semi >= 0 ? toks.slice(semi + 1) : [];
+    const prose = rest.length > 0 && (rest[0].kind === 'ident' || rest[0].kind === 'kw') && ((rest.length === 1 && rest[0].kind === 'ident') || rest[1]?.kind === 'ident' || rest[1]?.text === '#');
+    if (semi < 1 || !prose) return undefined;
+    toks = toks.slice(0, semi + 1);
+    content = content.slice(0, toks[semi].end);
+  }
+  if (!codeTokensOk(toks)) return undefined;
   return { start: cs, content, toks };
 }
 export function commentCodes(text: string, comments: { start: number; end: number }[]): CommentCode[] {
@@ -387,6 +418,10 @@ export function commentCodes(text: string, comments: { start: number; end: numbe
     if (text.startsWith('//', c.start)) {
       let cs = c.start + 2; while (cs < c.end && text[cs] === '/') cs++;
       const cc = commentLineCode(text, cs, c.end); if (cc) out.push(cc);
+      // commented-out code inside the comment after a first part ('//\telse//if(a==b)then'): that part too
+      const from = cc ? cc.start + cc.content.length : skipCommentMarks(text, cs, c.end);
+      const inner = lex(text.slice(from, c.end)).comments.find(cm => text.startsWith('//', from + cm.start));
+      if (inner) { const cc2 = commentLineCode(text, from + inner.start + 2, c.end); if (cc2) out.push(cc2); }
     } else if (text.startsWith('/*', c.start)) {
       // block comment: every line on its own ('/*' and '*/' lines, and statements over several lines, are left alone)
       const inEnd = text.startsWith('*/', c.end - 2) ? c.end - 2 : c.end;
@@ -626,10 +661,11 @@ export interface SimplifyOptions {
   boolCompares: boolean;   // 'x == true' -> 'x', 'x == false' / 'x != true' -> '!x', 'x != false' -> 'x'
   emptyStrings: boolean;   // 's == ""' -> 's.IsEmpty()', 's != ""' -> '!s.IsEmpty()', 's = "";' -> 's.Empty();'
   defaultInits?: boolean;  // 'var int i = 0;' -> 'var int i;' (string "", int 0, real 0.0, bool false, vectors, ^T null, CFourCC "")
-  constructorDefaults?: boolean;  // constructor: leading 'm_iX = 0;' for own members of those types removed
+  constructorDefaults?: boolean;  // constructor: leading 'm_iX = 0;' for own members of those types removed (also 'm_aiX = 0;' for arrays)
   emptyStringsInComments?: boolean;  // the empty-string rewrite also in commented-out code (types guessed, see commentEmptyEdits)
   stringFunctions?: Set<string>;     // names of functions that return string (Program.stringFunctionNames), for comments
   emptyConstructors?: boolean;       // derived class: an empty 'constructor()' (the only one) and an empty destructor removed
+  baseInfo?: (c: ClassDecl) => BaseProcInfo | undefined;   // Program.baseProcInfo; without it nothing is removed
   commentCode?: boolean;             // returnParens / boolCompares / defaultInits also in commented-out code ('//' lines)
 }
 
@@ -789,6 +825,38 @@ function childExprs(e: Expr): Expr[] {
 // a receiver that a method call can follow without parentheses ('s', 'm_s', 'p^.s', 'a[i]', 'Get()')
 const isChain = (e: Expr): boolean => ['name', 'member', 'call', 'index', 'this'].includes(e.kind) || (e.kind === 'deref' && isChain(e.obj));
 
+// constructor: the leading statements that assign a literal to a member are its "init block"; those that give an own
+// (non-static) member of this class its default value can go (also 'm_aiX = 0;' for an array: arrays start empty, VM op 0x70)
+function ctorDefaultStmts(c: ClassDecl, p: ProcDecl): Stmt[] {
+  const own = new Map<string, VarDecl>();
+  for (const m of c.members) if (m.kind === 'var' && !m.mods.isStatic && !m.isConst) own.set(m.name, m);
+  const block: { s: Stmt; name: string; value: Expr }[] = [];
+  for (const s of p.body) {
+    if (s.kind !== 'expr' || s.expr.kind !== 'assign' || s.expr.op !== '=' || s.expr.target.kind !== 'name' || !isLiteralValue(s.expr.value)) break;
+    block.push({ s, name: s.expr.target.name, value: s.expr.value });
+  }
+  const count = new Map<string, number>();
+  block.forEach(b => count.set(b.name, (count.get(b.name) ?? 0) + 1));
+  const out: Stmt[] = [];
+  for (const b of block) {
+    const v = own.get(b.name);
+    const u = unparen(b.value);
+    const arrayReset = !!v && v.type.isArray && v.type.ptr === 0 && u.kind === 'lit' && u.litType === 'int' && /^0+$/.test(u.text);
+    if (!v || v.init || count.get(b.name)! > 1 || !(arrayReset || isDefaultValue(v.type, b.value))) continue;
+    out.push(b.s);
+  }
+  return out;
+}
+// a constructor / destructor of a base class that does something (statements left after the default removal above)
+function procHasContent(c: ClassDecl, kind: 'constructor' | 'destructor', defaults: boolean): boolean {
+  for (const m of c.members) {
+    if (m.kind !== 'proc' || m.procKind !== kind || !m.body.length) continue;
+    if (kind === 'constructor' && defaults && ctorDefaultStmts(c, m).length === m.body.length) continue;
+    return true;
+  }
+  return false;
+}
+
 /**
  * Edits that simplify expressions: 'return (x)', comparisons with true / false, comparisons and assignments with "" (strings only,
  * the analyzer gives the places in res.emptyStr). Nested cases are rewritten in one go ('(s == "") == false' -> '!s.IsEmpty()').
@@ -865,22 +933,11 @@ export function simplifyEdits(text: string, classes: ClassDecl[], res: CheckResu
   // constructor: the leading statements that assign a literal to a member are its "init block"; those that give an own
   // (non-static) member of this class its default value are removed (the statement with its line, if alone on it)
   const ctorDefaults = (c: ClassDecl, p: ProcDecl) => {
-    const own = new Map<string, VarDecl>();
-    for (const m of c.members) if (m.kind === 'var' && !m.mods.isStatic && !m.isConst) own.set(m.name, m);
-    const block: { s: Stmt; name: string; value: Expr }[] = [];
-    for (const s of p.body) {
-      if (s.kind !== 'expr' || s.expr.kind !== 'assign' || s.expr.op !== '=' || s.expr.target.kind !== 'name' || !isLiteralValue(s.expr.value)) break;
-      block.push({ s, name: s.expr.target.name, value: s.expr.value });
-    }
-    const count = new Map<string, number>();
-    block.forEach(b => count.set(b.name, (count.get(b.name) ?? 0) + 1));
-    for (const b of block) {
-      const v = own.get(b.name);
-      if (!v || v.init || count.get(b.name)! > 1 || !isDefaultValue(v.type, b.value)) continue;
+    for (const st of ctorDefaultStmts(c, p)) {
       // the statement's line, if it holds only this statement (no comment, no other code)
-      const ls = text.lastIndexOf('\n', b.s.start - 1) + 1;
-      let le = text.indexOf('\n', b.s.end); if (le < 0) le = text.length;
-      const before = text.slice(ls, b.s.start), after = text.slice(b.s.end, le);
+      const ls = text.lastIndexOf('\n', st.start - 1) + 1;
+      let le = text.indexOf('\n', st.end); if (le < 0) le = text.length;
+      const before = text.slice(ls, st.start), after = text.slice(st.end, le);
       if (/^[ \t]*$/.test(before) && /^[ \t]*;?[ \t]*\r?$/.test(after)) edits.push({ start: ls, end: Math.min(le + 1, text.length), text: '' });
     }
   };
@@ -895,14 +952,21 @@ export function simplifyEdits(text: string, classes: ClassDecl[], res: CheckResu
     if (!/^[ \t]*((export|static)[ \t]+)*$/.test(text.slice(ls, a)) || !/^[ \t]*;?[ \t]*\r?$/.test(text.slice(b, le))) return;
     edits.push({ start: ls, end: Math.min(le + 1, text.length), text: '' });
   };
+  // Kept: in a class whose direct base is an engine class, and when a script base class (or its bases) has a constructor /
+  // destructor with statements (ParaworldFan, 26 Dec).
   const emptyProcs = (c: ClassDecl) => {
     if (!o.emptyConstructors || !c.base) return;
+    const info = o.baseInfo?.(c);
+    if (!info || info.nativeBase) return;
+    const baseCtor = info.bases.some(b => procHasContent(b, 'constructor', !!o.constructorDefaults));
+    const baseDtor = info.bases.some(b => procHasContent(b, 'destructor', false));
     const procs = c.members.filter((m): m is ProcDecl => m.kind === 'proc');
     const ctors = procs.filter(m => m.procKind === 'constructor');
-    const empty = (m: ProcDecl) => !m.body.length && !hasComment(m.start, m.end);
-    if (ctors.length === 1 && !ctors[0].params.length && empty(ctors[0])) removeLines(ctors[0].start, ctors[0].end);
+    // empty, also when its only statements are default values that are removed in this run
+    const empty = (m: ProcDecl) => !hasComment(m.start, m.end) && (!m.body.length || (m.procKind === 'constructor' && !!o.constructorDefaults && ctorDefaultStmts(c, m).length === m.body.length));
+    if (!baseCtor && ctors.length === 1 && !ctors[0].params.length && empty(ctors[0])) removeLines(ctors[0].start, ctors[0].end);
     const dtors = procs.filter(m => m.procKind === 'destructor');
-    if (dtors.length === 1 && empty(dtors[0])) removeLines(dtors[0].start, dtors[0].end);
+    if (!baseDtor && dtors.length === 1 && empty(dtors[0])) removeLines(dtors[0].start, dtors[0].end);
   };
   const cls = (c: ClassDecl) => {
     emptyProcs(c);

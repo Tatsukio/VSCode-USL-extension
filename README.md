@@ -2,6 +2,8 @@
 
 Language support for ParaWorld's script language USL (`.usl`): the game scripts and mods like MIRAGE.
 
+![ReadMe image](readme_image.jpg)
+
 ## Features
 
 | | |
