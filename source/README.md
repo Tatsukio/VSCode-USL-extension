@@ -188,13 +188,16 @@ A class is only visible in its own set. `usl.scriptBranch` can force a set for f
 | `usl.format.alignMembers` | `true` | align the names of member declarations (see *Format*) |
 | `usl.format.operatorSpaces` | `true` | a space before and after binary and assignment operators (see *Format*) |
 | `usl.format.keywordSpaces` | `around` | spaces at `if (` `) then` `for (` `) cond (` `) iter (` `) do` …; `outside` / `off` |
-| `usl.format.commaSpaces` | `true` | `F(a,b)` → `F(a, b)` in parameter lists and call arguments |
+| `usl.format.commaSpaces` | `true` | `F(a,b)` → `F(a, b)` in parameter lists and call arguments, `var int i,iC` → `var int i, iC` |
+| `usl.format.statementSpaces` | `true` | `var CGuid xGuid;xGuid.Generate();` → `var CGuid xGuid; xGuid.Generate();` |
+| `usl.format.commentCode` | `true` | the Format rules also for commented-out code in `//` and `/* … */` comments |
 | `usl.format.simplify.returnParens` | `true` | `return (x)` → `return x` |
 | `usl.format.simplify.boolCompares` | `true` | `x == true` → `x`, `x == false` → `!x` |
 | `usl.format.simplify.emptyStrings` | `true` | `s == ""` → `s.IsEmpty()`, `s = "";` → `s.Empty();` |
 | `usl.format.simplify.emptyStringsInComments` | `true` | the same in commented-out code (string names / string functions only) |
-| `usl.format.simplify.defaultInits` | `true` | `var string s = "";` → `var string s;` (also `int` 0, `real` 0.0, `bool` false) |
-| `usl.format.simplify.constructorDefaults` | `true` | lines like `m_iCount = 0;` at the start of a constructor are removed |
+| `usl.format.simplify.defaultInits` | `true` | `var string s = "";` → `var string s;` (also `int` 0, `real` 0.0, `bool` false, `^T` null, `CFourCC` ""; also in loops) |
+| `usl.format.simplify.constructorDefaults` | `true` | lines like `m_iCount = 0;` / `m_pxActor = null;` at the start of a constructor are removed |
+| `usl.format.simplify.emptyConstructors` | `true` | an empty `constructor()` / destructor of a class with `inherit` is removed |
 | `usl.format.innerSpaces` | `keep` | `keep`: only indentation and line ends change · `collapse`: also several spaces between code become one |
 | `usl.typeChecks` | `true` | type errors |
 | `usl.unusedVariables` | `true` | unused locals (and hidden variables) |
@@ -274,8 +277,19 @@ above; it asks first):
   `for(i = 0)cond(i < iC)iter(i++)do` → `for (i = 0) cond (i < iC) iter (i++) do`, also `elseif`, `while`, `until`,
   `switch`, `case` and `return (`. `outside`: only between `)` and the keyword after it (`if(x) then`). `off`: unchanged.
 - **Spaces after commas** (`usl.format.commaSpaces`, default on): `proc void F(int a,int b)` → `proc void F(int a, int b)`,
-  `F(1,2)` → `F(1, 2)`. Only commas directly inside `(…)`; `var int a,b;`, `{1,2,3}` and a comma at the end of a line
-  are not changed.
+  `F(1,2)` → `F(1, 2)`, `var int i,iC = 0;` → `var int i, iC = 0;`, a colour `{{0,255,0,255}}` → `{{0, 255, 0, 255}}`
+  and, as an argument, `SetColor({{0,255,0,255}})` → `SetColor( {{0, 255, 0, 255}} )`. Commas inside a vector `{1,2,3}`,
+  `[…]`, `procref<…>` and a comma at the end of a line are not changed.
+- **Spaces between statements** (`usl.format.statementSpaces`, default on): `var CGuid xGuid;xGuid.Generate();` →
+  `var CGuid xGuid; xGuid.Generate();`, `then x = 1;endif;` → `then x = 1; endif;`.
+- **Commented-out code** (`usl.format.commentCode`, default on): a `//` comment, or a line of a `/* … */` comment, that
+  holds code gets the same spacing
+  rules (operators, block keywords, commas, statements) and, with the simplify settings, `return (x);`, comparisons with
+  `true` / `false` and default initial values: `//if(x==false)then` → `//if (!x) then`. A comment counts as code when it
+  ends in `;`, `then`, `do` or an `end…` keyword or starts with a statement keyword, and has no two words next to each
+  other outside a declaration, so prose (`// TODO: fix this;`, `// see if(x) for more`) stays as it is. Old log markers
+  `//L `, `//L //L ` and repeated `//` (`//\t\t//KLog...`) are skipped before the code. In a `/* … */` comment every line
+  is looked at on its own (a statement over several lines is left alone). The indentation of comment lines is not changed.
 - With `usl.format.innerSpaces = collapse`, several spaces / tabs between two parts of code become one space.
 - **Simplify** (changes code, each with its own setting, all on by default):
   - `usl.format.simplify.returnParens`: `return (true);` → `return true;`;
@@ -288,10 +302,18 @@ above; it asks first):
     function that returns `string` wherever it is declared;
   - `usl.format.simplify.defaultInits`: `var string s = "";` → `var string s;`, the same for `int` `0`, `real` `0.0` /
     `0.0f`, `bool` `false`, `bitset` `0b`, `vec2` / `vec3` / `vec4` with all `0`, `point` `{0,0}`, `rect` `{0,0,0,0}` and
-    `color` `{{0,0,0,255}}`. Not for declarations inside loops, pointers, arrays or class types;
+    `color` `{{0,0,0,255}}`, pointers `= null` and `CFourCC` `""`. Also inside loops: PWClient's compiler creates a
+    local where its declaration is (VM ops 0x6e value / 0x6f pointer / 0x70 array) and frees the block's locals at the
+    end of each pass (op 0x72), so every pass starts with the default value again. Not for arrays or class types;
   - `usl.format.simplify.constructorDefaults`: at the start of a constructor, a line `m_sName = "";` / `m_iCount = 0;` /
     `m_fTime = 0.0;` / `m_bDone = false;` is removed when the member belongs to the same class, has no value in its
-    declaration, is not assigned twice there and the line holds nothing else (no comment).
+    declaration, is not assigned twice there and the line holds nothing else (no comment). Also pointer members
+    (`m_pxActor = null;`) and `CFourCC` members (`m_xType = "";`); a negative number (`m_iOwner = -1;`) no longer ends
+    the block;
+  - `usl.format.simplify.emptyConstructors`: in a class with `inherit`, an empty `constructor()` (if it is the class's
+    only constructor) and an empty destructor are removed: the base class's ones run anyway (no script calls a base
+    constructor itself). Constructors with parameters, with a statement or a comment, and classes without `inherit`
+    are kept.
 
   Nested cases are done in one step: `(sName == "") == false` → `!sName.IsEmpty()`. A file is only simplified if it
   still parses afterwards.

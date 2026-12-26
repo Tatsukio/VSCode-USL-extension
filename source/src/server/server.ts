@@ -14,7 +14,7 @@ import { Ty, tyStr, PRIM_NAMES } from '../core/types';
 import { KEYWORDS } from '../core/lexer';
 import { EngineConsts, mergeEngineConstants, findEngineConst, engineConstDoc } from '../core/engineConsts';
 import { computeAllLoadOrders, findDataDir, LoadOrder } from '../core/mods';
-import { applyEdits, diffEdit, Edit, formatEdits, mapBack, simplifyEdits, unusedVariableEdits } from '../core/fixes';
+import { applyEdits, defaultValueText, diffEdit, Edit, formatEdits, isDefaultValue, mapBack, simplifyEdits, unusedVariableEdits } from '../core/fixes';
 import { parse } from '../core/parser';
 import { CodeAction, CodeActionKind } from 'vscode-languageserver/node';
 
@@ -38,8 +38,8 @@ function aiMember(cls: string, name: string): { cls: string; m: AiMember } | und
 const aiSigText = (cls: string, name: string, s: AiSig) => `${s.static ? 'static ' : ''}${s.ret} ${cls}.${name}(${s.params.map(([n, t]) => `${t} ${n}`).join(', ')})`;
 const AI_SRC = '*Engine member: signature and description from PWServer.exe ("(exe)": behaviour read from the code)*';
 
-interface Settings extends CheckOptions { gameScriptFolders: string[]; modLoadOrder: boolean; mods: string[]; unusedCalls: 'keep' | 'remove'; innerSpaces: 'keep' | 'collapse'; alignMembers: boolean; operatorSpaces: boolean; keywordSpaces: 'around' | 'outside' | 'off'; returnParens: boolean; boolCompares: boolean; emptyStrings: boolean; commaSpaces: boolean; defaultInits: boolean; constructorDefaults: boolean; emptyStringsInComments: boolean; }
-let settings: Settings = { ...DEFAULT_OPTIONS, gameScriptFolders: [], modLoadOrder: true, mods: [], unusedCalls: 'keep', innerSpaces: 'keep', alignMembers: true, operatorSpaces: true, keywordSpaces: 'around', returnParens: true, boolCompares: true, emptyStrings: true, commaSpaces: true, defaultInits: true, constructorDefaults: true, emptyStringsInComments: true };
+interface Settings extends CheckOptions { gameScriptFolders: string[]; modLoadOrder: boolean; mods: string[]; unusedCalls: 'keep' | 'remove'; innerSpaces: 'keep' | 'collapse'; alignMembers: boolean; operatorSpaces: boolean; keywordSpaces: 'around' | 'outside' | 'off'; returnParens: boolean; boolCompares: boolean; emptyStrings: boolean; commaSpaces: boolean; defaultInits: boolean; constructorDefaults: boolean; emptyStringsInComments: boolean; statementSpaces: boolean; commentCode: boolean; emptyConstructors: boolean; }
+let settings: Settings = { ...DEFAULT_OPTIONS, gameScriptFolders: [], modLoadOrder: true, mods: [], unusedCalls: 'keep', innerSpaces: 'keep', alignMembers: true, operatorSpaces: true, keywordSpaces: 'around', returnParens: true, boolCompares: true, emptyStrings: true, commaSpaces: true, defaultInits: true, constructorDefaults: true, emptyStringsInComments: true, statementSpaces: true, commentCode: true, emptyConstructors: true };
 let loadOrder: LoadOrder | undefined;
 let workspaceFolders: string[] = [];
 const cache = new Map<string, { version: number; res: CheckResult }>();
@@ -99,6 +99,9 @@ async function loadSettings() {
       defaultInits: c?.format?.simplify?.defaultInits ?? true,
       constructorDefaults: c?.format?.simplify?.constructorDefaults ?? true,
       emptyStringsInComments: c?.format?.simplify?.emptyStringsInComments ?? true,
+      statementSpaces: c?.format?.statementSpaces ?? true,
+      commentCode: c?.format?.commentCode ?? true,
+      emptyConstructors: c?.format?.simplify?.emptyConstructors ?? true,
     };
   } catch { /* client without configuration support */ }
 }
@@ -317,7 +320,7 @@ connection.onHover(p => {
   const d = r.def;
   switch (d.kind) {
     case 'class': code = `class ${d.ci.qname}${d.ci.decl.base ? ' inherit ' + d.ci.decl.base.name : ''}`; doc2 = leadingComment(d.ci.file.text, d.ci.decl.start) + `\n\n*${relPath(d.ci.file.path)}*`; break;
-    case 'field': code = varSig(d.decl, d.owner.qname); doc2 = leadingComment(d.owner.file.text, d.decl.start); break;
+    case 'field': code = varSig(d.decl, d.owner.qname); doc2 = leadingComment(d.owner.file.text, d.decl.start); if (!d.decl.isConst && r.start === d.decl.nameRange.start) doc2 = (doc2 ? doc2 + '\n\n' : '') + defaultValueDoc(d.decl, d.owner.file.text); break;
     case 'procs': {
       code = d.procs.map(x => procSig(x, d.owner.qname)).join('\n'); doc2 = leadingComment(d.owner.file.text, d.procs[0].start);
       // a script override of an AI engine method (Think, EvtTimeOut …): show what the engine does with it
@@ -325,7 +328,7 @@ connection.onHover(p => {
       if (a) doc2 += `\n\n---\nOverrides the engine method **${a.cls}.${d.procs[0].name}**: ${a.m.doc}`;
       break;
     }
-    case 'local': code = d.decl.kind === 'param' ? varSig(d.decl) : `(local) ${varSig(d.decl)}`; break;
+    case 'local': code = d.decl.kind === 'param' ? varSig(d.decl) : `(local) ${varSig(d.decl)}`; if (d.decl.kind !== 'param' && r.start === d.decl.nameRange.start) doc2 = defaultValueDoc(d.decl, doc.getText()); break;
     case 'native':
       { const a = d.member ? aiMember(d.cls, d.member) : undefined;
         const ec = d.member ? findEngineConst(engineConsts, d.cls, d.member) : undefined;
@@ -337,6 +340,16 @@ connection.onHover(p => {
   }
   return { contents: { kind: MarkupKind.Markdown, value: '```usl\n' + code + '\n```' + (doc2.trim() ? '\n' + doc2.trim() : '') } };
 });
+// hover on a declaration: the value the declaration gives without an initializer (checked in PWClient: the compiler puts a
+// "create local" instruction where the declaration is, so a declaration in a loop starts with this value on every pass)
+function defaultValueDoc(v: VarDecl, text: string): string {
+  const dv = defaultValueText(v.type);
+  if (!dv) return '';
+  let s = `Default value: ${dv}`;
+  if (v.init) s += isDefaultValue(v.type, v.init) ? ` — the initializer \`${text.slice(v.init.start, v.init.end)}\` is the same (Format removes it)` : ` — here initialized with \`${text.slice(v.init.start, v.init.end).slice(0, 80)}\``;
+  else if (!v.isMember) s += ' (inside a loop: again on every pass, the declaration makes a new value each time it runs)';
+  return s;
+}
 function relPath(p: string) { const i = p.replace(/\\/g, '/').search(/\/(Scripts|leveled)\//i); return i >= 0 ? p.slice(i + 1) : path.basename(p); }
 
 // ------------------------------------------------------------ definition / references
@@ -705,14 +718,14 @@ connection.onCodeAction(p => {
 // Format = simplify (changes code: return parens, true / false and "" comparisons) + layout (spaces only)
 function formatText(uri: string, text: string, indent: string, tabSize: number): { edits: Edit[]; skipped?: string } {
   let text1 = text;
-  if (settings.returnParens || settings.boolCompares || settings.emptyStrings || settings.defaultInits || settings.constructorDefaults || settings.emptyStringsInComments) {
+  if (settings.returnParens || settings.boolCompares || settings.emptyStrings || settings.defaultInits || settings.constructorDefaults || settings.emptyStringsInComments || settings.emptyConstructors) {
     const f = prog.files.get(uri);
     if (f) {
       const p = f.path; const orig = f.text;
       try {
         if (orig !== text) prog.setFile(uri, p, text, settings.scriptBranch);
         const res = prog.check(uri, settings);
-        const simp = simplifyEdits(text, res.file!.ast.classes, res, { returnParens: settings.returnParens, boolCompares: settings.boolCompares, emptyStrings: settings.emptyStrings, defaultInits: settings.defaultInits, constructorDefaults: settings.constructorDefaults, emptyStringsInComments: settings.emptyStrings && settings.emptyStringsInComments, stringFunctions: settings.emptyStrings && settings.emptyStringsInComments ? prog.stringFunctionNames() : undefined });
+        const simp = simplifyEdits(text, res.file!.ast.classes, res, { returnParens: settings.returnParens, boolCompares: settings.boolCompares, emptyStrings: settings.emptyStrings, defaultInits: settings.defaultInits, constructorDefaults: settings.constructorDefaults, emptyStringsInComments: settings.emptyStrings && settings.emptyStringsInComments, stringFunctions: settings.emptyStrings && settings.emptyStringsInComments ? prog.stringFunctionNames() : undefined, emptyConstructors: settings.emptyConstructors, commentCode: settings.commentCode });
         if (simp.length) {
           const t1 = applyEdits(text, simp);
           if (parse(t1).errors.length <= res.file!.ast.errors.length) text1 = t1;   // never make a file worse
@@ -722,7 +735,7 @@ function formatText(uri: string, text: string, indent: string, tabSize: number):
       finally { if (orig !== text) prog.setFile(uri, p, orig, settings.scriptBranch); }
     }
   }
-  const r = formatEdits(text1, { indent, innerSpaces: settings.innerSpaces, tabSize, alignMembers: settings.alignMembers, operatorSpaces: settings.operatorSpaces, keywordSpaces: settings.keywordSpaces, commaSpaces: settings.commaSpaces });
+  const r = formatEdits(text1, { indent, innerSpaces: settings.innerSpaces, tabSize, alignMembers: settings.alignMembers, operatorSpaces: settings.operatorSpaces, keywordSpaces: settings.keywordSpaces, commaSpaces: settings.commaSpaces, statementSpaces: settings.statementSpaces, commentCode: settings.commentCode });
   if (r.skipped) return { edits: [], skipped: r.skipped };
   if (text1 === text) return { edits: r.edits };
   return { edits: diffEdit(text, applyEdits(text1, r.edits)) };

@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.10.0 (2026-12-25)
+
+- **`usl.format.commentCode`** now also formats commented-out code in **`/* … */` comments**, line by line (the
+  `/*` / `*/` lines and statements spread over several lines are left alone), with all Format and simplify rules.
+- **Commented-out log lines**: the old markers `//L `, `//L //L `, `//L<tab>` and repeated `//` (`//\t\t//KLog...`)
+  are skipped, so `//L KLog.LogSpam("RoStTmp","Found "+iC.ToString())` is formatted like other commented-out code.
+- **`usl.format.commaSpaces`**: commas in a colour `{{r,g,b,a}}` get a space, and a colour argument gets spaces inside
+  the parentheses: `m_pxGreen^.SetColor({{0,255,0,255}});` → `m_pxGreen^.SetColor( {{0, 255, 0, 255}} );`. Vectors
+  `{0.0,0.0,0.0}` are unchanged.
+- Checked on `usl_formatting` `aed4cd35` (411 files): no new parse / type errors, a second Format changes nothing.
+
+## 0.9.0 (2026-12-20)
+
+- **Default values checked in PWClient.exe:** a local is created where its declaration is (VM op 0x6e value, 0x6f
+  pointer, 0x70 array) and the block's locals are freed at its end (op 0x72); op 0x6e stops with the VM error
+  "internal" if the slot is still in use. So a declaration in a loop starts with the default value on every pass.
+  `^T` starts as `null`, an array with 0 entries, `CFourCC` with code 0 (`AsString()` = `""`).
+- **`usl.format.simplify.defaultInits`** now also inside loops, for pointers (`= null`) and `CFourCC` (`= ""`).
+- **`usl.format.simplify.constructorDefaults`**: also `m_pxX = null;` and `m_xType = "";` (`CFourCC`); a negative number
+  (`m_iOwner = -1;`) no longer ends the block of literal assignments.
+- **`usl.format.simplify.emptyConstructors`** (new): an empty `constructor()` (the only one) and an empty destructor of a
+  class with `inherit` are removed.
+- **`usl.format.commaSpaces`**: also `var int i,iC = 0;` → `var int i, iC = 0;` (not inside `procref<…>`).
+- **`usl.format.statementSpaces`** (new): `var CGuid xGuid;xGuid.Generate();` → `var CGuid xGuid; xGuid.Generate();`.
+- **`usl.format.commentCode`** (new): the Format rules also for commented-out code in `//` comments.
+- **Hover** on the name in a declaration shows the default value (and whether the initializer is the same).
+- On `usl_formatting` `1d462757` (411 files incl. `leveled`): 281 initial values, 55 constructor lines, 609 empty
+  constructors / destructors (155 / 454), 71 simplifications in comments, spacing in 342 files; checker output
+  unchanged, a second Format changes nothing.
+
 ## 0.8.0 (2026-12-16)
 
 - **Default values of more types** (`usl.format.simplify.defaultInits` / `constructorDefaults`): `bitset` `0b`,
